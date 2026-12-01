@@ -1,0 +1,38 @@
+# Security headers on every page and file (the same set is added to Pages Function answers in functions/[[path]].js):
+# HTTPS only, no MIME guessing, no other site may show ours in a frame, no camera or microphone, and no plugins.
+# The policy is kept small on purpose so Google ads, Razorpay and the map keep working.
+# Script hosts (report-only first: Google does not support a host list for AdSense, so watch the console for a week, then rename to Content-Security-Policy to enforce): us, jsdelivr/cdnjs (Supabase, Leaflet, map; SRI-locked), Cloudflare Web Analytics, Google tag (+cct.google for Tag Assistant), AdSense with its AMP/GPT/ad-check hosts, Razorpay checkout and its risk check, Turnstile, Google Maps loader and Places UI Kit (Google's hotel and restaurant lists on a hotel or restaurant search, js/gplace.js; loaded only after a tap). Google's sample policy for the Maps JavaScript API also lists 'unsafe-eval' and blob:; its docs do not say they are needed, so they are not added: if the console reports them while testing with the key, add them before this policy is enforced.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), usb=(), geolocation=(self)
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests
+  Content-Security-Policy-Report-Only: script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://cct.google https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://googleads.g.doubleclick.net https://securepubads.g.doubleclick.net https://cdn.ampproject.org https://www.google.com https://adservice.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://checkout.razorpay.com https://cdn.razorpay.com https://challenges.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com
+
+/index.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache
+
+/gaons.json
+  Cache-Control: public, max-age=86400
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+
+# maharashtra-connect.pages.dev (and each deploy's own <hash>.maharashtra-connect.pages.dev) is paused:
+# Google must not list it. The pages send visitors on to maharashtra-connect.example.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+

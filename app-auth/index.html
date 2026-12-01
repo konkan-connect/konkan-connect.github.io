@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maharashtra Connect · Signing in</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FFFFFF; color: #0B1120; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 360px; padding: 32px 20px; text-align: center; }
+  img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 22px; margin: 16px 0 6px; }
+  p { margin: 6px 0; color: #4A5A5E; }
+  a.go { display: inline-block; margin-top: 18px; padding: 14px 26px; border-radius: 12px; background: #C2410C; color: #fff; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/icons/icon-192.png" alt="">
+  <h1 id="t">Signed in with Google</h1>
+  <p id="m">Opening Maharashtra Connect…</p>
+  <a class="go" id="go" href="#">Open Maharashtra Connect</a>
+  <p>If the app does not open by itself, tap the button.</p>
+</main>
+<script>
+  // Google sign-in for the Android app finishes here (the app cannot run it inside its own window). This hands the
+  // result back to the app as maharashtraconnect://auth?code=… ; the app then completes the login (migration-free, PKCE).
+  var q = location.search || (location.hash ? '?' + location.hash.slice(1) : '');
+  var link = 'maharashtraconnect://auth' + q;
+  if (/[?&]error/.test(q)) { document.getElementById('t').textContent = 'Sign-in did not finish'; document.getElementById('m').textContent = 'Open the app and try again.'; }
+  document.getElementById('go').href = link;
+  setTimeout(function () { location.href = link; }, 500);
+</script>
+</body>
+</html>

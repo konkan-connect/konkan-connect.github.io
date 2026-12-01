@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Maharashtra Connect Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap">
+<style>
+/* Admin for the owner only. Same colours as the website; wide tables, one tab per job. */
+:root {
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F6F6F4; --line: #E7E5E4;
+  --fg: #1C1917; --muted: #57534E;
+  --teal: #C2410C; --teal-strong: #9A3412; --teal-soft: #FFEDD5;
+  --lat: #C2410C; --lat-strong: #C2410C; --lat-soft: #FFEDD5;
+  --mango-soft: #F8EECF; --mango-ink: #5A4108; --palm: #27704A; --palm-soft: #DCEEE2;
+  --font-display: 'Anek Devanagari', system-ui, sans-serif; --font-body: 'Hind', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2 { font-family: var(--font-display); margin: 0; line-height: 1.15; }
+a { color: var(--teal); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.primary { background: var(--lat); border-color: var(--lat); color: #fff; }
+.btn.primary:hover { background: var(--lat-strong); }
+.btn.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn.danger { color: var(--lat); border-color: var(--lat); }
+.btn.big { min-height: 46px; padding: 0 20px; font-size: 16px; border-radius: 12px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.tag.ok { background: var(--palm-soft); color: var(--palm); }
+.tag.info { background: var(--teal-soft); color: var(--teal-strong); }
+.tag.warn { background: var(--mango-soft); color: var(--mango-ink); }
+.tag.bad { background: var(--lat-soft); color: var(--lat-strong); }
+.tag.mute { background: var(--surface-2); color: var(--muted); }
+.inp { min-height: 34px; border: 1.5px solid var(--line); border-radius: 9px; padding: 4px 10px; background: var(--surface); }
+.fine { font-size: 13px; color: var(--muted); }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px; max-width: 420px; width: 100%; text-align: center; }
+.login h1 { font-size: 28px; margin: 12px 0 6px; }
+.logo { width: 56px; height: 56px; }
+
+header { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 14px; padding: 10px 20px; flex-wrap: wrap; }
+.bar h1 { font-size: 22px; }
+.bar .who { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+nav.tabs { display: flex; gap: 4px; padding: 0 20px; overflow-x: auto; }
+nav.tabs button { border: 0; background: none; padding: 10px 12px; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-pressed="true"] { color: var(--teal-strong); border-bottom-color: var(--teal); }
+nav.tabs .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--lat); color: #fff; font-size: 12px; }
+main { padding: 18px 20px 40px; max-width: 1500px; margin: 0 auto; }
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.tools .inp { min-width: 260px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 30px; line-height: 1.1; }
+.stat.todo { border-color: var(--lat); background: var(--lat-soft); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: auto; }
+.panel + h2, .stats + h2 { margin-top: 22px; }
+h2 { font-size: 20px; margin-bottom: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); background: var(--surface-2); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+td small { color: var(--muted); }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--fg); color: var(--bg); border-radius: 12px; padding: 12px 18px; font-weight: 600; z-index: 20; max-width: 90vw; }
+.wrapcell { max-width: 320px; }
+/* Season box and Analytics (ads plan sections K and L) */
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px 16px; padding: 16px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.form label small { font-weight: 500; color: var(--muted); }
+.form .wide { grid-column: 1 / -1; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 500; }
+.checks label { flex-direction: row; align-items: center; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border-radius: 14px; background: var(--teal-soft); color: var(--teal-strong); font-weight: 700; font-size: 13px; }
+.chip button { border: 0; background: none; cursor: pointer; font-weight: 800; color: inherit; }
+.spbox { background: var(--lat); color: #fff; border-radius: 14px; padding: 12px 16px; }
+.subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.subtabs button, .period button { border: 1.5px solid var(--line); background: var(--surface); border-radius: 18px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
+.subtabs button[aria-pressed="true"], .period button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.period { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.card h3 { font-family: var(--font-display); font-size: 17px; margin: 0 0 8px; }
+.vbars { display: flex; align-items: flex-end; gap: 2px; height: 150px; border-bottom: 1px solid var(--line); position: relative; }
+.vbars .b { flex: 1; min-width: 3px; background: var(--teal); border-radius: 3px 3px 0 0; position: relative; }
+.vbars .b.ly { background: #A9B6B8; }
+.vbars .b.season { background: var(--lat); }
+.vbars .b.weekend { opacity: .75; }
+.vbars .pair { flex: 1; display: flex; align-items: flex-end; gap: 1px; height: 100%; }
+.vlabels { display: flex; gap: 2px; font-size: 11px; color: var(--muted); }
+.vlabels span { flex: 1; text-align: center; overflow: hidden; white-space: nowrap; }
+.hbars { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 6px 10px; align-items: center; font-size: 14px; }
+.hbars .t { height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.hbars .t i { display: block; height: 100%; background: var(--teal); border-radius: 6px; }
+.hbars .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.big3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.big3 .stat b { font-size: 26px; }
+.later { border: 1.5px dashed var(--line); border-radius: 14px; padding: 18px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.0/dist/umd/supabase.js" integrity="sha384-xPW3QHswsICVC2mW6BFNwMbhpLkbZ133fKOhxNx3QGGgAOJfL3O9t8r2aWn1aez6" crossorigin="anonymous"></script>
+<script>
+/* ================= setup ================= */
+// The publishable key is safe here: every admin power is checked by the database (is_admin()).
+const CONFIG = { url: 'https://YOUR_SUPABASE_PROJECT_REF.supabase.co', key: 'YOUR_SUPABASE_PUBLISHABLE_KEY' };
+const ADMIN_EMAIL = 'contact@maharashtra-connect.example';
+// Where "Open" links go.
+const SITE_URL = 'https://maharashtra-connect.example/';
+// The admin login is remembered on this computer or browser (owner, 29 Nov 2026: "all logins get automatically
+// logout"); before, it lived only while the window was open. Log out ends it on this device only (scope 'local'), so
+// it never logs the same account out of the website or the phone. Google + the 6-digit code are still needed to start.
+const sb = window.supabase?.createClient
+  ? window.supabase.createClient(CONFIG.url, CONFIG.key, { auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'kc-admin-auth', storage: window.localStorage } })
+  : null;
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtSeen = v => v ? new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+const fmtDate = v => v ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const fmtTime = v => v ? new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+const todayIST = () => new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4000); }
+const LOGO = `<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#C2410C"/><circle cx="40" cy="24" r="10" fill="#C99418"/><path d="M6 44c8-6 14-6 22 0s14 6 22 0 10-4 10-4v24H6z" fill="#FFEDD5"/></svg>`;
+
+/* ================= state ================= */
+const D = { users: [], priv: {}, writers: new Set(), settings: {}, biz: [], dels: [], deleted: [], ads: [], reports: [], news: [], cats: {}, stations: {}, counts: {} };
+const A = { tab: 'overview', q: '', adFilter: 'open', loading: false, session: null };
+
+// PostgREST returns at most 1000 rows per request, so read in pages.
+async function fetchAll(table, cols, build = q => q) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await build(sb.from(table).select(cols)).range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+async function count(table, build = q => q) {
+  const { count: n, error } = await build(sb.from(table).select('*', { count: 'exact', head: true }));
+  return error ? null : n;
+}
+async function loadAll() {
+  A.loading = true; draw();
+  try {
+    const [users, priv, biz, contacts, dels, deleted, ads, reports, news, cats, stations, writers, settings, enq, ratings] = await Promise.all([
+      fetchAll('profiles', 'id,username,full_name,role,station_key,gaon,created_at', q => q.order('created_at', { ascending: false })),
+      fetchAll('profile_private', 'id,phone,email,pincode'),
+      fetchAll('businesses', 'id,owner_id,name,category,subcategory,contact_person,station_key,gaon,pincode,status,featured_until,photos,created_at', q => q.order('created_at', { ascending: false })),
+      fetchAll('business_contacts', 'business_id,phone,whatsapp,email'), // seller contacts are private since migration 0016
+      fetchAll('deletion_requests', 'id,user_id,reason,status,created_at,decided_at', q => q.order('created_at', { ascending: false })),
+      fetchAll('deleted_accounts', 'user_id,username,reason,requested_at,deleted_at', q => q.order('deleted_at', { ascending: false })),
+      fetchAll('ad_requests', '*', q => q.order('created_at', { ascending: false })),
+      fetchAll('reports', 'id,reporter_id,target_type,target_id,reason,status,created_at', q => q.order('created_at', { ascending: false })),
+      fetchAll('news', 'id,business_id,author_id,kind,title,summary,body,scope,station_key,gaon,hidden,auto,created_at', q => q.order('created_at', { ascending: false }).limit(1000)),
+      fetchAll('categories', 'key,name_en'),
+      fetchAll('stations', 'key,name_en,district'),
+      fetchAll('news_writers', 'user_id'),
+      fetchAll('site_settings', 'key,value'),
+      count('messages'), count('business_ratings'),
+    ]);
+    const bc = Object.fromEntries(contacts.map(c => [c.business_id, c]));
+    biz.forEach(b => Object.assign(b, { phone: bc[b.id]?.phone || '', whatsapp: bc[b.id]?.whatsapp || '', email: bc[b.id]?.email || '' }));
+    // Reported chats: the admin reads them to decide (the database lets only the admin and the two people read a chat).
+    const chatIds = [...new Set(reports.filter(r => r.target_type === 'chat').map(r => r.target_id))].slice(0, 100);
+    const [convs, msgs] = chatIds.length ? await Promise.all([
+      fetchAll('conversations', 'id,business_id,buyer_id,blocked_by', q => q.in('id', chatIds)),
+      fetchAll('messages', 'id,conversation_id,sender_id,kind,body,created_at', q => q.in('conversation_id', chatIds).order('id', { ascending: true })),
+    ]) : [[], []];
+    D.chats = Object.fromEntries(convs.map(c => [c.id, { ...c, msgs: msgs.filter(m => m.conversation_id === c.id) }]));
+    // Katta posts and jobs (was Bites; migration 0045, 3 Nov 2026): all of them, for the Katta tab and for reports.
+    D.bites = await fetchAll('bites', 'id,user_id,author_name,author_username,path,kind,seconds,caption,likes,comments,created_at,expires_at,hidden,archived_at,is_question,poll_options,job,auto',
+      q => q.order('created_at', { ascending: false })).catch(() => fetchAll('bites', 'id,user_id,author_name,author_username,path,kind,seconds,caption,likes,comments,created_at,expires_at,hidden,archived_at',
+        q => q.order('created_at', { ascending: false })).catch(() => []));
+    D.kstopped = await fetchAll('katta_stopped', 'user_id,reason,created_at').catch(() => []); // people stopped from posting on Katta
+    // Places people added to the map (migration 0025): all of them, newest first, to check and hide fakes.
+    D.spots = await fetchAll('spots', 'id,user_id,author_username,kind,name,name_mr,details,lat,lng,accuracy_m,photos,created_at,hidden,located_by,checked',
+      q => q.order('created_at', { ascending: false })).catch(() => []);
+    const cIds = [...new Set(reports.filter(r => r.target_type === 'comment').map(r => r.target_id))].slice(0, 100);
+    D.bcomments = cIds.length ? await fetchAll('bite_comments', 'id,bite_id,user_id,author_name,body,hidden,created_at', q => q.in('id', cIds)).catch(() => []) : [];
+    // The seasonal boxes on the home page (migration 0030), all of them: running, coming and ended.
+    D.specials = await fetchAll('home_specials', '*', q => q.order('start_date', { ascending: false })).catch(() => []);
+    // Listing model (migration 0033, 25 Oct 2026): items inside listings, per-seller listing limits, one-listing delete requests.
+    D.items = await fetchAll('listing_items', 'id,business_id,name,photo_url,available').catch(() => []);
+    D.limits = Object.fromEntries((await fetchAll('seller_limits', 'user_id,max_listings,note').catch(() => [])).map(x => [x.user_id, x]));
+    // Paid plans (migration 0034): every payment, each person's plan, each live listing's state. Empty before 0034.
+    D.payments = await fetchAll('payments', '*', q => q.order('created_at', { ascending: false })).catch(() => []);
+    D.plans = Object.fromEntries((await fetchAll('plan_status', '*').catch(() => [])).map(x => [x.user_id, x]));
+    D.planRows = await sb.rpc('admin_plan_rows').then(r => r.error ? [] : r.data, () => []);
+    D.ldels = await fetchAll('listing_delete_requests', 'id,business_id,business_name,user_id,reason,status,created_at,decided_at', q => q.order('created_at', { ascending: false })).catch(() => []);
+    // Automatic Marathi news (migration 0037): where each one came from, to check it before showing it.
+    D.autoLog = Object.fromEntries((await fetchAll('auto_news_log', 'news_id,mode,source_url,source_name,created_at').catch(() => [])).filter(x => x.news_id).map(x => [x.news_id, x]));
+    // ST bus times (migration 0040): corrections people sent and the weekly MSRTC check. The bus times load in the tab.
+    D.stReports = await fetchAll('st_reports', '*', q => q.order('created_at', { ascending: false }).limit(500)).catch(() => []);
+    D.stChecks = await fetchAll('st_source_checks', '*', q => q.order('checked_at', { ascending: false }).limit(30)).catch(() => []);
+    D.an = {}; // Analytics numbers are read again when the tab is opened
+    Object.assign(D, { users, biz, dels, deleted, ads, reports, news });
+    D.priv = Object.fromEntries(priv.map(p => [p.id, p]));
+    // Last login and visits (migration 0058, 27 Nov 2026): visits today / this month / this year, India days.
+    D.act = Object.fromEntries(((await sb.rpc('admin_user_activity')).data || []).map(x => [x.user_id, x]));
+    D.writers = new Set(writers.map(w => w.user_id)); // people allowed to post Maharashtra News
+    D.settings = Object.fromEntries(settings.map(x => [x.key, x.value])); // e.g. opening_ad
+    saveLocal('data', JSON.stringify({ savedAt: new Date().toISOString(), by: A.session?.user?.email || '', users: users, private: priv, businesses: biz,
+      deletionRequests: dels, deletedAccounts: deleted, ads, reports, news, newsWriters: writers, settings }, null, 1));
+    D.cats = Object.fromEntries(cats.map(c => [c.key, c.name_en]));
+    D.stations = Object.fromEntries(stations.map(s => [s.key, s]));
+    D.counts = { enq, ratings };
+  } catch (e) { console.error(e); toast('Could not load: ' + (e.message || e)); }
+  A.loading = false; draw();
+}
+
+/* ================= helpers ================= */
+const userById = id => D.users.find(u => u.id === id);
+const bizById = id => D.biz.find(b => b.id === id);
+const stName = k => D.stations[k]?.name_en || k || '';
+const place = (gaon, st) => [gaon, stName(st)].filter(Boolean).join(', ');
+const bizCount = uid => D.biz.filter(b => b.owner_id === uid).length;
+const itemCount = bid => (D.items || []).filter(i => i.business_id === bid).length;
+// Listings one login may have: the seller's own number if the admin set one, else site_settings max_listings, else 10.
+const defaultLimit = () => parseInt(String(D.settings?.max_listings ?? '').replace(/\D/g, ''), 10) || 10;
+const limitOf = uid => D.limits?.[uid]?.max_listings || defaultLimit();
+const phoneOf = uid => D.priv[uid]?.phone || '';
+const telLink = p => p ? `<a href="tel:+91${esc(p)}">+91 ${esc(p)}</a>` : '<small>—</small>';
+const siteLink = (hash, label = 'Open') => `<a href="${SITE_URL}#${esc(hash)}" target="_blank" rel="noopener">${label}</a>`;
+const pathLink = (path, label = 'Open') => `<a href="${SITE_URL}${esc(path)}" target="_blank" rel="noopener">${label}</a>`; // a real address (/bites/<id>)
+const matches = (...vals) => !A.q || vals.join(' ').toLowerCase().includes(A.q.toLowerCase());
+// Katta posts stay for ever (0045); only old Bites photos with a 30-day end date can still be saved to the laptop.
+const biteDue = () => (D.bites || []).filter(b => !b.archived_at && b.path && b.kind !== 'job' && Date.parse(b.expires_at) < Date.now());
+const kattaWaiting = () => (D.bites || []).filter(b => b.hidden && D.reports.some(r => r.status === 'open' && r.target_type === 'bite' && r.target_id === b.id));
+const kStopped = uid => (D.kstopped || []).some(x => x.user_id === uid);
+const kKind = b => (b.auto ? '<span class="tag">Auto</span> ' : '') + (b.kind === 'job' ? `Job (${b.job?.type === 'reference' ? 'reference' : 'hiring'}): <b>${esc(b.job?.title || '')}</b> ` : b.kind === 'poll' ? `Poll (${esc((b.poll_options || []).join(' / '))}) ` : b.is_question ? 'Question ' : '');
+const kStopBtn = uid => kStopped(uid) ? `<button class="btn" data-act="katta-unstop" data-id="${uid}">Let them post again</button>` : `<button class="btn danger" data-act="katta-stop" data-id="${uid}">Stop posting</button>`;
+const pending = { dels: () => [...D.dels.filter(d => d.status === 'pending'), ...(D.ldels || []).filter(d => d.status === 'pending')], ads: () => D.ads.filter(a => a.status === 'requested'), reports: () => D.reports.filter(r => r.status === 'open') };
+function userCell(uid) {
+  const u = userById(uid);
+  return u ? `<b>${esc(u.full_name)}</b><br><small>@${esc(u.username)}</small>` : '<small>Deleted user</small>';
+}
+function adEnd(a) { return addDays(a.start_date, a.days); }
+function adState(a) {
+  if (a.status !== 'live') return a.status;
+  const t = todayIST();
+  return a.start_date > t ? 'live-soon' : t >= adEnd(a) ? 'live-over' : 'running';
+}
+const STATUS_TAG = {
+  requested: '<span class="tag warn">Waiting for your call</span>', confirmed: '<span class="tag info">Confirmed</span>',
+  running: '<span class="tag ok">Running now</span>', 'live-soon': '<span class="tag info">Live, starts later</span>',
+  'live-over': '<span class="tag mute">Live, days are over</span>', ended: '<span class="tag mute">Ended</span>', cancelled: '<span class="tag mute">Cancelled</span>',
+};
+const AD_NAME = { opening: 'Opening ad', banner: 'Banner', featured: 'Featured listing' };
+const AREA_NAME = { station: 'Station', district: 'District', konkan: 'All Maharashtra' };
+function csv(rows, name) {
+  const text = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+  a.download = `${name}-${todayIST()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ================= screens ================= */
+function draw() {
+  const app = $('#app');
+  if (!sb) { app.innerHTML = `<div class="login"><div class="card">${LOGO}<h1>No internet</h1><p>Maharashtra Connect could not load. Check the internet connection and open admin.exe again.</p></div></div>`; return; }
+  if (A.mfa) { app.innerHTML = mfaHTML(); $('#mfa-code')?.focus(); return; }
+  if (!A.session) { app.innerHTML = loginHTML(); return; }
+  const tabs = [
+    ['overview', 'Overview'], ['dels', 'Deletion requests', pending.dels().length], ['ads', 'Ads', pending.ads().length],
+    ['reports', 'Reports', pending.reports().length], ['biz', 'Businesses'], ['users', 'Users'], ['news', 'News', autoWaiting().length], ['bites', 'Katta', kattaWaiting().length + biteDue().length], ['spots', 'Places added', spotsWaiting().length],
+    ['pay', 'Payments', payTodo()], ['specials', 'Season box'], ['stbus', 'ST Bus', stTodo()], ['analytics', 'Analytics'],
+  ];
+  app.innerHTML = `<header>
+      <div class="bar">${LOGO.replace('class="logo"', 'class="logo" style="width:36px;height:36px"')}<h1>Maharashtra Connect Admin</h1>
+        <div class="who"><small>${esc(A.session.user.email)}</small><button class="btn" data-act="refresh">Refresh</button><button class="btn" data-act="logout">Log out</button></div></div>
+      <nav class="tabs">${tabs.map(([k, l, n]) => `<button data-tab="${k}" aria-pressed="${A.tab === k}">${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>
+    </header>
+    <main>${A.loading && !D.users.length ? '<p class="fine">Loading…</p>' : ({ overview: overviewHTML, dels: delsHTML, ads: adsHTML, reports: reportsHTML, biz: bizHTML, users: usersHTML, news: newsHTML, bites: bitesHTML, spots: spotsHTML, specials: specialsHTML, analytics: analyticsHTML, pay: payHTML, stbus: stHTML }[A.tab])()}</main>`;
+  if (A.tab === 'analytics') anEnsure();
+  if (A.tab === 'stbus') stEnsure();
+  const s = $('#q'); if (s && document.activeElement !== s && A.focusSearch) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+}
+function loginHTML() {
+  return `<div class="login"><div class="card">${LOGO}
+    <h1>Maharashtra Connect Admin</h1>
+    ${A.denied ? `<p style="color:var(--lat)"><b>${esc(A.denied)}</b> is not the admin account.</p>` : ''}
+    ${A.mfaError ? `<p style="color:var(--lat)">The admin code did not work: ${esc(A.mfaError)}. In Supabase > Authentication > Multi-Factor, keep "TOTP (App Authenticator)" turned on, then log in again. (The old admin.exe is kept as admin.exe.before-mfa-20261101.)</p>` : ''}
+    <p class="fine">Only ${ADMIN_EMAIL}, logged in with Google, can open this.</p>
+    <button class="btn primary big" data-act="google" style="margin-top:10px">Log in with Google</button>
+  </div></div>`;
+}
+// Second step after Google: the 6-digit code from an authenticator app on the owner's phone (Google Authenticator,
+// Microsoft Authenticator...). The first time, the app is set up with a QR code. Once supabase/drafts/admin_mfa.sql is
+// applied, the database gives admin powers only to a login that passed this step.
+function mfaHTML() {
+  const m = A.mfa;
+  return `<div class="login"><div class="card">${LOGO}
+    <h1>${m.step === 'enroll' ? 'Set up the admin code' : 'Admin code'}</h1>
+    ${m.step === 'enroll' ? `<p class="fine">One time only. On your phone, open Google Authenticator (or Microsoft Authenticator), tap <b>+</b>, then <b>Scan a QR code</b>, and scan this.</p>
+      <img src="${esc(m.qr)}" alt="QR code for the authenticator app" width="200" height="200" style="background:#fff;padding:8px;border-radius:8px">
+      <p class="fine">Cannot scan? Type this key in the app: <b style="user-select:all;word-break:break-all">${esc(m.secret)}</b></p>`
+      : '<p class="fine">Open the authenticator app on your phone and type the 6-digit code for Maharashtra Connect.</p>'}
+    <form id="mfaform" style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+      <input class="inp" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" style="max-width:150px;text-align:center;font-size:20px;letter-spacing:.2em">
+      <button class="btn primary" type="submit">Continue</button></form>
+    <button class="btn" data-act="logout" style="margin-top:14px">Log out</button>
+  </div></div>`;
+}
+async function startMfa() {
+  A.mfaError = null;
+  const { data: f, error } = await sb.auth.mfa.listFactors();
+  if (error) { A.mfaError = error.message; await sb.auth.signOut({ scope: 'local' }); return; }
+  const ready = (f.totp || []).find(x => x.status === 'verified');
+  if (ready) A.mfa = { step: 'verify', factorId: ready.id };
+  else {
+    for (const x of f.all || []) if (x.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: x.id }); // half-done set-ups
+    const { data, error: e2 } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'admin.exe' });
+    if (e2) { A.mfaError = e2.message; await sb.auth.signOut({ scope: 'local' }); return; }
+    A.mfa = { step: 'enroll', factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+  }
+  draw();
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'mfaform') return;
+  e.preventDefault();
+  const code = $('#mfa-code').value.replace(/\s/g, '');
+  if (!/^\d{6}$/.test(code)) { toast('Type the 6-digit code from the app.'); return; }
+  const btn = e.target.querySelector('button'); btn.disabled = true;
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: A.mfa.factorId, code });
+  btn.disabled = false;
+  if (error) { toast('Wrong or old code. Type the new one from the app.'); $('#mfa-code').select(); return; }
+  A.mfa = null;
+  const { data } = await sb.auth.getSession();
+  await onSession(data.session);
+});
+function searchBox(ph) { return `<input class="inp" id="q" type="search" placeholder="${ph}" value="${esc(A.q)}">`; }
+
+function overviewHTML() {
+  const live = D.biz.filter(b => b.status === 'live').length, sellers = new Set(D.biz.map(b => b.owner_id)).size;
+  const running = D.ads.filter(a => adState(a) === 'running').length;
+  const stat = (n, label, todo, tab) => `<div class="stat ${todo && n ? 'todo' : ''}" ${tab ? `data-tab="${tab}" style="cursor:pointer"` : ''}><b>${n ?? '—'}</b>${label}</div>`;
+  return `${liveHTML()}${freePeriodHTML()}<h2>To do</h2>
+    <div class="stats">${stat(pending.dels().length, 'deletion requests to decide', true, 'dels')}${stat(pending.ads().length, 'ad requests waiting for your call', true, 'ads')}${stat(pending.reports().length, 'open reports', true, 'reports')}</div>
+    <h2>Maharashtra Connect today</h2>
+    <div class="stats">${stat(D.users.length, 'people signed up', false, 'users')}${stat(sellers, 'sellers')}${stat(live, 'businesses live', false, 'biz')}${stat(D.biz.length - live, 'businesses hidden', false, 'biz')}${stat((D.items || []).length, 'products, menus, packages and rooms', false, 'biz')}${stat([...new Set(D.biz.map(b => b.owner_id))].filter(u => bizCount(u) > 1).length, 'sellers with 2 or more listings', false, 'users')}
+      ${stat(D.counts.enq, 'chat messages')}${stat(D.counts.ratings, 'ratings given')}${stat(D.news.filter(n => !n.hidden).length, 'news posts', false, 'news')}${stat(running, 'ads running now', false, 'ads')}</div>`;
+}
+
+/* ================= Payments (paid plans, migration 0034) ================= */
+const rupee = paise => '₹' + Math.round((paise || 0) / 100).toLocaleString('en-IN');
+const PLAN_KIND = { hotel: 'Hotel', property: 'Property (6 months)', tier: 'Plan', upgrade: 'More listings (4+)', buyer: 'Fewer ads', free: 'Free listing' };
+const coverText = c => (c || []).map(l => (PLAN_KIND[l.kind] || l.kind) + (l.name ? ': ' + l.name : l.tier ? ' ' + (l.tier === 'tier_4_plus' ? '4+' : '1-3') : '')).join(', ');
+const unconfirmed = () => (D.payments || []).filter(x => x.status === 'created' && Date.now() - Date.parse(x.created_at) > 36e5);
+const refundedCovered = () => (D.payments || []).filter(x => x.status === 'refunded' && !x.cover_ended_at);
+const planRowsIn = st => (D.planRows || []).filter(r => r.state === st);
+const adRefunds = () => (D.ads || []).filter(a => a.status === 'cancelled' && a.payment_id && /refund/i.test(a.note || '')
+  && !(D.payments || []).some(x => x.id === a.payment_id && x.status === 'refunded'));
+const payTodo = () => planRowsIn('grace').length + planRowsIn('hidden').length + unconfirmed().length + refundedCovered().length + adRefunds().length;
+function payHTML() {
+  const ps = paidStartOf(), open = ps && todayIST() >= ps, soon = planRowsIn('due soon').filter(r => r.due <= addDays(todayIST(), 7));
+  const rowsTable = (rows, empty) => rows.length ? `<table><thead><tr><th>Listing</th><th>Owner</th><th>Phone</th><th>Due</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(D.cats[r.category] || r.category)}</small></td><td>${userCell(r.owner_id)}</td><td>${telLink(phoneOf(r.owner_id))}</td>
+      <td>${r.due ? fmtDate(r.due) : '—'}</td><td><div class="acts"><button class="btn" data-act="pay-mark" data-id="${r.owner_id}">Mark paid</button><button class="btn" data-act="pay-gift" data-id="${r.owner_id}">Give free time</button></div></td></tr>`).join('')}</tbody></table>` : `<div class="empty">${empty}</div>`;
+  const people = D.users.filter(u => bizCount(u.id) || D.plans?.[u.id]).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  const paid = (D.payments || []).filter(x => x.status === 'paid'), sum = paid.reduce((n, x) => n + x.amount_paise, 0);
+  return `<div class="panel" style="padding:14px 16px;margin:6px 0 16px"><b>${ps ? (open ? `Paid plans started on ${fmtDate(ps)}.` : `Paid plans start on ${fmtDate(ps)}.`) : 'No start date: everything is free.'}</b>
+      <p class="fine" style="margin:4px 0 0">Prices: hotel ₹1,188 a year each · first listing outside Hotels free · 2-3 other listings ₹348 a year · 4 or more ₹588 a year · property ₹99 for 6 months · buyer fewer ads ₹228 a year.
+      ${paid.length ? `Received so far: <b>${rupee(sum)}</b> in ${paid.length} payment${paid.length > 1 ? 's' : ''}.` : ''}</p></div>
+    <h2>One person</h2>
+    <div class="panel"><div class="tools" style="margin:0"><select class="inp" id="pay-who" style="min-width:240px"><option value="">Choose a seller or buyer…</option>
+      ${people.map(u => `<option value="${u.id}">${esc(u.full_name)} (@${esc(u.username)}) · ${bizCount(u.id)} listing${bizCount(u.id) === 1 ? '' : 's'}</option>`).join('')}</select>
+      <button class="btn" data-act="pay-mark" data-pick="1">Mark paid (cash or UPI)</button><button class="btn" data-act="pay-gift" data-pick="1">Give free time</button><button class="btn" data-act="pay-discount" data-pick="1">Give a discount</button></div>
+      <p class="fine" style="margin:6px 0 0">Mark paid marks what is due now for that person. Free time moves every date of theirs on by the months you choose. A discount lowers their own price until a date.</p></div>
+    ${open ? `<div class="acts" style="margin:10px 0 0"><button class="btn" data-act="pay-gift-all">Free time for everyone…</button></div>` : ''}
+    <h2>Due in the next 7 days</h2><div class="panel">${rowsTable(soon, 'Nobody is due this week.')}</div>
+    <h2>In the 15 days to pay</h2><div class="panel">${rowsTable(planRowsIn('grace'), 'Nobody is late.')}</div>
+    <h2>Hidden from buyers: not paid</h2><div class="panel">${rowsTable(planRowsIn('hidden'), 'No listing is hidden for not paying.')}</div>
+    ${unconfirmed().length ? `<h2>Not confirmed after 1 hour</h2><p class="fine" style="margin:-4px 0 8px">Check these orders in the Razorpay dashboard. If Razorpay shows them paid, use Mark paid for that person.</p>
+      <div class="panel"><table><thead><tr><th>Started</th><th>Person</th><th>Amount</th><th>Order</th></tr></thead><tbody>${unconfirmed().map(x => `<tr><td>${fmtTime(x.created_at)}</td><td>${userCell(x.user_id)}</td><td>${rupee(x.amount_paise)}</td><td><small>${esc(x.razorpay_order_id)}</small></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${adRefunds().length ? `<h2>Ads to refund: the slot was taken after payment</h2><p class="fine" style="margin:-4px 0 8px">Refund each in the Razorpay dashboard (Payments → the Ref → Refund). When Razorpay finishes, it disappears from here by itself.</p>
+      <div class="panel"><table><thead><tr><th>Ad</th><th>Seller</th><th>Phone</th><th>Amount</th><th>Ref</th></tr></thead><tbody>
+      ${adRefunds().map(a => { const x = (D.payments || []).find(y => y.id === a.payment_id); return `<tr><td>${esc(AD_NAME[a.ad_type] || a.ad_type)} · ${esc(bizById(a.business_id)?.name || '?')}<br><small>${fmtDate(a.start_date)}, ${a.days} days</small></td>
+        <td>${userCell(a.requested_by)}</td><td>${telLink(phoneOf(a.requested_by))}</td><td>${rupee(x?.amount_paise || a.price_paise)}</td><td><small>${esc(x?.razorpay_payment_id || '')}</small></td></tr>`; }).join('')}</tbody></table></div>` : ''}
+    ${refundedCovered().length ? `<h2>Refunded but still covered</h2><div class="panel"><table><thead><tr><th>Refunded</th><th>Person</th><th>Amount</th><th>Covered</th><th></th></tr></thead><tbody>
+      ${refundedCovered().map(x => `<tr><td>${fmtDate(x.refunded_at)}</td><td>${userCell(x.user_id)}</td><td>${rupee(x.amount_paise)}</td><td class="wrapcell">${esc(coverText(x.covers))}</td>
+        <td><button class="btn danger" data-act="pay-endcover" data-id="${x.id}">End cover</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+    <h2>All payments</h2>
+    <div class="tools"><button class="btn" data-act="csv-pay">Download as Excel (CSV)</button><span class="fine">Download once a month and keep it in Records: it is your copy of the money records.</span></div>
+    <div class="panel">${(D.payments || []).length ? `<table><thead><tr><th>Date</th><th>Person</th><th>How</th><th>Amount</th><th>For</th><th>Status</th><th>Ref</th></tr></thead><tbody>
+      ${D.payments.slice(0, 300).map(x => `<tr><td>${fmtTime(x.paid_at || x.created_at)}</td><td>${x.user_id ? userCell(x.user_id) : '@' + esc(x.username || '?')}</td><td>${esc(x.method)}</td><td>${rupee(x.amount_paise)}</td>
+        <td class="wrapcell"><small>${esc(coverText(x.covers))}</small>${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</td><td><span class="tag ${x.status === 'paid' ? 'ok' : x.status === 'created' ? 'info' : 'mute'}">${esc(x.status)}</span></td>
+        <td><small>${esc(x.razorpay_payment_id || x.razorpay_order_id || '')}</small></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No payments yet.</div>'}</div>`;
+}
+
+function delsHTML() {
+  const rows = D.dels.filter(d => d.status === 'pending');
+  const done = D.dels.filter(d => d.status !== 'pending');
+  const lrows = (D.ldels || []).filter(d => d.status === 'pending'), ldone = (D.ldels || []).filter(d => d.status !== 'pending');
+  return `<h2>One listing to delete</h2>
+    <p class="fine" style="margin:-4px 0 10px">The seller keeps their account and other listings. Approving deletes this listing for ever: its items, photos, news, chats and numbers.</p>
+    <div class="panel">${lrows.length ? `<table><thead><tr><th>Asked on</th><th>Listing</th><th>Owner</th><th>Their listings</th><th>Reason</th><th></th></tr></thead><tbody>
+      ${lrows.map(d => { const b = bizById(d.business_id); return `<tr><td>${fmtDate(d.created_at)}</td><td><b>${esc(d.business_name)}</b>${b ? `<br><small>${esc(D.cats[b.category] || b.category)} · ${esc(place(b.gaon, b.station_key))} · ${itemCount(b.id)} items</small><br>${siteLink('biz-' + b.id)}` : '<br><small>Already gone</small>'}</td>
+        <td>${userCell(d.user_id)}<br>${telLink(phoneOf(d.user_id))}</td><td>${bizCount(d.user_id)}</td><td class="wrapcell">${esc(d.reason) || '<small>No reason given</small>'}</td>
+        <td><div class="acts"><button class="btn danger" data-act="ldel-approve" data-id="${d.id}">Approve and delete this listing</button><button class="btn" data-act="ldel-reject" data-id="${d.id}">Reject</button></div></td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No listing waiting to be deleted.</div>'}</div>
+    ${ldone.length ? `<details><summary class="fine" style="cursor:pointer;margin:6px 0 14px">Listings decided earlier (${ldone.length})</summary><div class="panel"><table><thead><tr><th>Asked on</th><th>Listing</th><th>Owner</th><th>Status</th><th>Decided</th></tr></thead><tbody>
+      ${ldone.map(d => `<tr><td>${fmtDate(d.created_at)}</td><td>${esc(d.business_name)}</td><td>${userCell(d.user_id)}</td><td><span class="tag ${d.status === 'approved' ? 'warn' : 'mute'}">${d.status === 'approved' ? 'deleted' : esc(d.status)}</span></td><td>${d.decided_at ? fmtDate(d.decided_at) : '<small>—</small>'}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+    <h2>Whole account to delete</h2>
+    <p class="fine" style="margin:-4px 0 10px">Approving deletes the account for ever: profile, business listings, photos, news, enquiries, ratings and ads.</p>
+    <div class="panel">${rows.length ? `<table><thead><tr><th>Asked on</th><th>Person</th><th>Phone</th><th>Email</th><th>Businesses</th><th>Reason</th><th></th></tr></thead><tbody>
+      ${rows.map(d => `<tr><td>${fmtDate(d.created_at)}</td><td>${userCell(d.user_id)}</td><td>${telLink(phoneOf(d.user_id))}</td><td>${esc(D.priv[d.user_id]?.email)}</td>
+        <td>${bizCount(d.user_id)}</td><td class="wrapcell">${esc(d.reason) || '<small>No reason given</small>'}</td>
+        <td><div class="acts"><button class="btn danger" data-act="del-approve" data-id="${d.id}">Approve and delete</button><button class="btn" data-act="del-reject" data-id="${d.id}">Reject</button></div></td></tr>`).join('')}
+      </tbody></table>` : '<div class="empty">No deletion requests waiting.</div>'}</div>
+    <h2>Deleted accounts</h2>
+    <div class="panel">${D.deleted.length ? `<table><thead><tr><th>Deleted on</th><th>Username</th><th>Asked on</th><th>Reason</th></tr></thead><tbody>
+      ${D.deleted.map(d => `<tr><td>${fmtDate(d.deleted_at)}</td><td>@${esc(d.username)}</td><td>${fmtDate(d.requested_at)}</td><td>${esc(d.reason)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None yet.</div>'}</div>
+    ${done.length ? `<h2>Rejected or cancelled</h2><div class="panel"><table><thead><tr><th>Asked on</th><th>Person</th><th>Status</th><th>Decided</th></tr></thead><tbody>
+      ${done.map(d => `<tr><td>${fmtDate(d.created_at)}</td><td>${userCell(d.user_id)}</td><td><span class="tag mute">${esc(d.status)}</span></td><td>${fmtDate(d.decided_at)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+
+function adsHTML() {
+  const f = A.adFilter;
+  const list = D.ads.filter(a => f === 'all' || (f === 'open' ? ['requested', 'confirmed'].includes(a.status) : f === 'live' ? a.status === 'live' : ['ended', 'cancelled'].includes(a.status)));
+  const sel = (v, l) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`;
+  const om = D.settings.opening_ad || 'paid', oo = (v, l) => `<option value="${v}" ${om === v ? 'selected' : ''}>${l}</option>`;
+  return `<div class="panel" style="padding:14px 16px;margin-bottom:16px"><b>Opening ad</b> <span class="fine">(full screen when the app or site opens, at most 3 times a day on one phone)</span>
+      <div class="tools" style="margin:8px 0 0"><select class="inp" id="openad">${oo('paid', 'On for paid seller ads only (house ad paused)')}${oo('all', 'On, and show “Your ad can be here” when no paid ad')}${oo('off', 'Off: never show it')}</select>
+      <span class="fine">Phones get the change the next time the app opens.</span></div></div>
+    <div class="tools"><select class="inp" id="adfilter">${sel('open', 'Waiting and confirmed')}${sel('live', 'Live')}${sel('done', 'Ended and cancelled')}${sel('all', 'All')}</select>
+      <span class="fine">Call the seller, agree dates and charges, then press “Make live”. The ad shows from the start date for the number of days.</span></div>
+    <div class="panel">${list.length ? `<table><thead><tr><th>Asked on</th><th>Business</th><th>Seller phone</th><th>Ad</th><th>Area</th><th>Start date</th><th>Days</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map(a => { const b = bizById(a.business_id), st = adState(a); return `<tr>
+        <td>${fmtDate(a.created_at)}</td>
+        <td>${b ? `<b>${esc(b.name)}</b><br><small>${esc(place(b.gaon, b.station_key))}</small>` : '<small>Deleted business</small>'}</td>
+        <td>${telLink(phoneOf(a.requested_by) || b?.phone)}</td>
+        <td class="wrapcell"><b>${AD_NAME[a.ad_type] || esc(a.ad_type)}</b>${a.headline ? `<br>${esc(a.headline)}` : ''}${a.message ? `<br><small>${esc(a.message)}</small>` : ''}${a.photo_url ? `<br><a href="${esc(a.photo_url)}" target="_blank" rel="noopener">See photo</a>` : ''}</td>
+        <td>${AREA_NAME[a.area] || esc(a.area)}${a.area !== 'konkan' ? `<br><b>${esc(a.area === 'station' ? stName(a.target_station || b?.station_key) : (a.target_district || D.stations[b?.station_key]?.district || ''))}</b> <small>only</small>` : ''}</td>
+        <td><input class="inp" type="date" data-adstart="${a.id}" value="${esc(a.start_date)}"></td>
+        <td><select class="inp" data-addays="${a.id}">${[1, 7, 30].map(n => `<option ${a.days === n ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+        <td>${STATUS_TAG[st] || esc(st)}${a.status === 'live' ? `<br><small>until ${fmtDate(adEnd(a))}</small>` : ''}</td>
+        <td><div class="acts">
+          ${a.status === 'requested' ? `<button class="btn" data-act="ad-status" data-status="confirmed" data-id="${a.id}">Confirmed on call</button>` : ''}
+          ${['requested', 'confirmed'].includes(a.status) ? `<button class="btn teal" data-act="ad-status" data-status="live" data-id="${a.id}">Make live</button>` : ''}
+          ${a.status === 'live' ? `<button class="btn" data-act="ad-status" data-status="ended" data-id="${a.id}">End now</button>` : ''}
+          ${['requested', 'confirmed'].includes(a.status) ? `<button class="btn danger" data-act="ad-status" data-status="cancelled" data-id="${a.id}">Cancel</button>` : ''}
+          <button class="btn" data-act="ad-save" data-id="${a.id}">Save dates</button></div></td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No ads here.</div>'}</div>`;
+}
+
+function reportTarget(r) {
+  if (r.target_type === 'business') { const b = bizById(r.target_id); return b ? { label: `Business: <b>${esc(b.name)}</b>${b.status === 'hidden' ? ' <span class="tag mute">hidden</span>' : ''}`, link: siteLink('biz-' + b.id), hide: b.status === 'live' ? `<button class="btn danger" data-act="biz-status" data-status="hidden" data-id="${b.id}" data-report="${r.id}">Hide business</button>` : '' } : { label: '<small>Business already deleted</small>' }; }
+  if (r.target_type === 'news') { const n = D.news.find(x => x.id === r.target_id); return n ? { label: `News: <b>${esc(n.title)}</b>${n.hidden ? ' <span class="tag mute">hidden</span>' : ''}<br><small>${esc(n.body)}</small>`, link: '', hide: n.hidden ? '' : `<button class="btn danger" data-act="news-hide" data-hidden="1" data-id="${n.id}" data-report="${r.id}">Hide news</button>` } : { label: '<small>News already deleted</small>' }; }
+  if (r.target_type === 'ad') {
+    const a = D.ads.find(x => x.id === r.target_id); if (!a) return { label: '<small>Ad already removed</small>' };
+    const b = bizById(a.business_id);
+    return { label: `Ad (${esc(AD_NAME[a.ad_type] || a.ad_type)}) of <b>${esc(b?.name || '?')}</b>${a.status !== 'live' ? ` <span class="tag mute">${esc(a.status)}</span>` : ''}<br><small>${esc([a.headline, a.message].filter(Boolean).join(' · '))}</small>`,
+      link: b ? siteLink('biz-' + b.id) : '', hide: a.status === 'live' ? `<button class="btn danger" data-act="ad-status" data-status="cancelled" data-id="${a.id}">Stop the ad</button>` : '' };
+  }
+  if (r.target_type === 'bite') {
+    const b = (D.bites || []).find(x => x.id === r.target_id); if (!b) return { label: '<small>Post already removed</small>' };
+    return { label: `Katta ${b.kind === 'job' ? 'job' : 'post'} by <b>${esc(b.author_name)}</b> @${esc(b.author_username)}${b.hidden ? ' <span class="tag mute">hidden</span>' : ''}<br><small>${kKind(b)}${esc(b.caption || '')}</small>${b.path ? `<br><a href="${biteFile(b)}" target="_blank" rel="noopener">Open the photo</a>` : ''}`,
+      link: pathLink((b.kind === 'job' ? 'jobs/' : 'katta/') + b.id),
+      hide: (b.hidden ? `<button class="btn" data-act="bite-hide" data-hidden="0" data-id="${b.id}">Show again (report wrong)</button>` : `<button class="btn danger" data-act="bite-hide" data-hidden="1" data-id="${b.id}" data-report="${r.id}">Hide post</button>`)
+        + ` <button class="btn danger" data-act="bite-del" data-id="${b.id}">Delete</button> ${kStopBtn(b.user_id)}` };
+  }
+  if (r.target_type === 'comment') {
+    const c = (D.bcomments || []).find(x => x.id === r.target_id); if (!c) return { label: '<small>Comment already removed</small>' };
+    return { label: `Katta reply by <b>${esc(c.author_name)}</b>${c.hidden ? ' <span class="tag mute">hidden</span>' : ''}<br><small>${esc(c.body)}</small>`, link: pathLink('katta/' + c.bite_id),
+      hide: (c.hidden ? `<button class="btn" data-act="comment-show" data-id="${c.id}">Show again (report wrong)</button>` : `<button class="btn danger" data-act="comment-hide" data-id="${c.id}" data-report="${r.id}">Hide reply</button>`) + ` ${kStopBtn(c.user_id)}` };
+  }
+  if (r.target_type === 'spot') {
+    const s = (D.spots || []).find(x => x.id === r.target_id); if (!s) return { label: '<small>Place already deleted</small>' };
+    return { label: `Place: <b>${esc(s.name)}</b> (${esc(s.kind)}) by @${esc(s.author_username)}${s.hidden ? ' <span class="tag mute">hidden</span>' : ''}<br>${spotPhotos(s)}`,
+      link: `<a href="${spotMap(s)}" target="_blank" rel="noopener">On the map</a>`,
+      hide: s.hidden ? '' : `<button class="btn danger" data-act="spot-hide" data-hidden="1" data-id="${s.id}" data-report="${r.id}">Hide place (−5 points)</button>` };
+  }
+  if (r.target_type === 'chat') {
+    const c = D.chats?.[r.target_id]; if (!c) return { label: '<small>Chat already deleted</small>' };
+    const b = bizById(c.business_id);
+    return { label: `Chat: ${userCell(c.buyer_id)} with <b>${esc(b?.name || 'a deleted business')}</b>${c.blocked_by ? ` <span class="tag mute">blocked by the ${esc(c.blocked_by)}</span>` : ''}
+      <details><summary>Read the chat (${c.msgs.length} messages)</summary>${c.msgs.slice(-80).map(m => `<div><small>${fmtDate(m.created_at)} · ${m.sender_id === c.buyer_id ? 'buyer' : 'seller'}</small> ${m.kind === 'text' ? esc(m.body) : `<i>${esc(m.kind.replace('contact_', 'number '))}</i>`}</div>`).join('')}</details>`,
+      hide: b && b.status === 'live' ? `<button class="btn danger" data-act="biz-status" data-status="hidden" data-id="${b.id}" data-report="${r.id}">Hide business</button>` : '' };
+  }
+  return { label: `Person: ${userCell(r.target_id)}` };
+}
+// Bites stay on the site 30 days. Then "Save and remove" downloads each one into Records\Bites\<username>\<date>\
+// on this laptop (the file, plus a .json with the caption, counts and comments), checks the copy, and only then
+// removes it from Supabase. Run it about once a week.
+const biteFile = b => sb.storage.from('bites').getPublicUrl(b.path).data.publicUrl;
+// Katta (0045): posts stay for ever. A post reported by 3 people hides itself until you decide here or in Reports:
+// "Show again" also closes its open reports; "Stop posting" stops that person writing posts, replies and jobs.
+function bitesHTML() {
+  const all = D.bites || [], due = biteDue(), live = all.filter(b => !b.hidden && Date.parse(b.expires_at) > Date.now()), waiting = kattaWaiting();
+  const bm = D.settings.bite_ad || 'all', bo = (v, l) => `<option value="${v}" ${bm === v ? 'selected' : ''}>${l}</option>`;
+  const noExe = LOCAL_TOKEN.startsWith('__');
+  const nRep = id => D.reports.filter(r => r.status === 'open' && r.target_type === 'bite' && r.target_id === id).length;
+  return `<div class="stats">${[[live.filter(b => b.kind !== 'job').length, 'posts showing'], [live.filter(b => b.kind === 'job').length, 'jobs showing'], [waiting.length, 'hidden by reports, to decide'], [all.filter(b => b.hidden).length, 'hidden in all'], [(D.kstopped || []).length, 'people stopped from posting']].map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join('')}</div>
+    ${(D.kstopped || []).length ? `<div class="panel" style="padding:14px 16px;margin-bottom:16px"><b>Stopped from posting</b><table><tbody>${D.kstopped.map(x => `<tr><td>${userCell(x.user_id)}</td><td>${fmtDate(x.created_at)}</td><td>${kStopBtn(x.user_id)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${due.length ? `<div class="panel" style="padding:14px 16px;margin-bottom:16px"><b>Save and remove old Bites</b>
+      <p class="fine">Saves each Bite older than 30 days into Records\\Bites\\&lt;username&gt;\\&lt;date&gt;\\ on this laptop, checks the copy, then removes it online to free the free Supabase storage. Posting pauses by itself when Bites use more than 600 MB.</p>
+      <button class="btn teal" data-act="bites-archive" ${due.length && !noExe ? '' : 'disabled'}>Save and remove ${due.length} Bite${due.length === 1 ? '' : 's'}</button>
+      ${noExe ? '<p class="fine">Open admin.exe to save Bites (this page alone cannot write to the laptop).</p>' : ''}<div id="archlog" class="fine"></div></div>` : ''}
+    <div class="panel" style="padding:14px 16px;margin-bottom:16px"><b>Automatic posts</b> <span class="fine">(5 a day as "Maharashtra Connect": a Maharashtra place, today's news, a poll, a question; list in data/katta_auto.json)</span>
+      <div class="tools" style="margin:8px 0 0"><select class="inp" id="kattaauto">${['on', 'off'].map(v => `<option value="${v}" ${(D.settings.katta_auto || 'on') === v ? 'selected' : ''}>${v === 'on' ? 'On' : 'Off'}</option>`).join('')}</select>
+        <span class="fine">${all.filter(b => b.auto).length} posted so far</span></div></div>
+    <div class="panel" style="padding:14px 16px;margin-bottom:16px"><b>Ad between Katta posts</b> <span class="fine">(a card after every 10 posts)</span>
+      <div class="tools" style="margin:8px 0 0"><select class="inp" id="bitead">${bo('all', 'On, and show “Your business could be here” when no paid ad')}${bo('paid', 'On for paid seller ads only')}${bo('off', 'Off')}</select></div></div>
+    <div class="panel">${all.length ? `<table><thead><tr><th>Posted</th><th>By</th><th>Post</th><th>Likes / replies</th><th></th></tr></thead><tbody>
+      ${[...waiting, ...all.filter(b => !waiting.includes(b))].slice(0, 300).map(b => `<tr><td>${fmtDate(b.created_at)}</td><td>${esc(b.author_name)}<br><small>@${esc(b.author_username)}</small>${kStopped(b.user_id) ? '<br><span class="tag mute">stopped</span>' : ''}</td>
+        <td class="wrapcell">${kKind(b)}${b.path ? `<a href="${biteFile(b)}" target="_blank" rel="noopener">Photo</a> ` : ''}${esc(b.caption || '')}${b.hidden ? ' <span class="tag mute">hidden</span>' : ''}${nRep(b.id) ? ` <span class="tag">${nRep(b.id)} report${nRep(b.id) === 1 ? '' : 's'}</span>` : ''}${b.kind === 'job' && Date.parse(b.expires_at) < Date.now() ? ' <span class="tag mute">job ended</span>' : ''}${biteDue().includes(b) ? ' <span class="tag">to save</span>' : ''}
+          <br>${pathLink((b.kind === 'job' ? 'jobs/' : 'katta/') + b.id)}</td>
+        <td>${b.likes} / ${b.comments}</td>
+        <td><button class="btn ${b.hidden ? '' : 'danger'}" data-act="bite-hide" data-hidden="${b.hidden ? 0 : 1}" data-id="${b.id}">${b.hidden ? 'Show' : 'Hide'}</button>
+          <button class="btn danger" data-act="bite-del" data-id="${b.id}">Delete</button> ${kStopBtn(b.user_id)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No Katta posts yet.</div>'}</div>`;
+}
+// Places people added to the map with 3 to 5 photos. Added on the spot (phone's location): 5 points at once.
+// Temples and villages may be picked on the map instead (migration 0026): they show at once, and their maker gets the
+// 5 points when you press Confirm here. Hiding takes back points actually given; showing again gives them back.
+const spotFile = p => sb.storage.from('spots').getPublicUrl(p).data.publicUrl;
+const spotPhotos = s => s.photos.map((p, i) => `<a href="${spotFile(p)}" target="_blank" rel="noopener">Photo ${i + 1}</a>`).join(' · ');
+const spotMap = s => `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lng}#map=17/${s.lat}/${s.lng}`;
+const spotsWaiting = () => (D.spots || []).filter(s => s.located_by === 'map' && !s.checked && !s.hidden);
+function spotsHTML() {
+  const all = D.spots || [], waiting = spotsWaiting();
+  return `<div class="stats">${[[all.filter(s => !s.hidden).length, 'places on the map'], [waiting.length, 'picked on the map, waiting for your check'],
+      [all.filter(s => Date.parse(s.created_at) > Date.now() - 7 * 864e5).length, 'added this week'], [all.filter(s => s.hidden).length, 'hidden']].map(([n, l]) => `<div class="stat"><b>${n}</b>${l}</div>`).join('')}</div>
+    ${waiting.length ? `<div class="panel" style="margin-bottom:16px"><b>Waiting for your check</b> <span class="fine">(temples and villages picked on the map: look at the photos and the spot, then Confirm to give 5 points, or Hide)</span>
+      <table><tbody>${waiting.map(s => `<tr><td>${fmtDate(s.created_at)}</td><td>@${esc(s.author_username)}</td>
+        <td class="wrapcell"><b>${esc(s.name)}</b> <span class="tag">${esc(s.kind)}</span><br><small>${esc(s.details || '')}</small></td>
+        <td>${spotPhotos(s)}<br><a href="${spotMap(s)}" target="_blank" rel="noopener">On the map</a></td>
+        <td><button class="btn teal" data-act="spot-check" data-id="${s.id}">Confirm (+5 points)</button> <button class="btn danger" data-act="spot-hide" data-hidden="1" data-id="${s.id}">Hide</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+    <div class="panel">${all.length ? `<table><thead><tr><th>Added</th><th>By</th><th>Place</th><th>Photos and location</th><th></th></tr></thead><tbody>
+      ${all.slice(0, 500).map(s => `<tr><td>${fmtDate(s.created_at)}</td><td>@${esc(s.author_username)}</td>
+        <td class="wrapcell"><b>${esc(s.name)}</b>${s.name_mr ? ` <small>${esc(s.name_mr)}</small>` : ''} <span class="tag">${esc(s.kind)}</span>${s.located_by === 'map' ? ` <span class="tag">${s.checked ? 'picked on map, confirmed' : 'picked on map'}</span>` : ''}${s.hidden ? ' <span class="tag mute">hidden</span>' : ''}<br><small>${esc(s.details || '')}</small></td>
+        <td>${spotPhotos(s)}<br><a href="${spotMap(s)}" target="_blank" rel="noopener">On the map</a> <small>${s.located_by === 'map' ? 'picked on map' : `±${s.accuracy_m ?? '?'} m`}</small></td>
+        <td><button class="btn ${s.hidden ? '' : 'danger'}" data-act="spot-hide" data-hidden="${s.hidden ? 0 : 1}" data-id="${s.id}">${s.hidden ? 'Show' : 'Hide'}</button></td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">No places added yet.</div>'}</div>`;
+}
+/* ================= ST Bus (migration 0040, RFD 0042/0043) ================= */
+// Bus times typed from MSRTC's timetable PDFs (data/st-timetable in the website folder, loaded by tools/build_st_buses.py).
+// Here: the weekly check of MSRTC's timetable page, corrections people sent from the website, and every bus time by stand,
+// to fix a time, hide a bus that stopped running, add a new one, or move a place's map point.
+// A time changed here stays: the next import (tools/build_st_buses.py) replaces only times nobody changed here.
+const ST_TYPES = { '': 'ST bus (not printed)', ordinary: 'Lalpari (साधी)', hirkani: 'Hirkani / semi (निमआराम)', shivshahi: 'Shivshahi AC', shivneri: 'Shivneri', 'e-shivai': 'e-Shivai', sleeper: 'Sleeper (शयनयान)' };
+const ST_FLAGS = { check: 'check this time', extra: 'extra (जादा)', seasonal: 'seasonal (हंगामी)', school: 'school days', night: 'night halt', old: 'old board', handwritten: 'hand-written' };
+A.st = A.st || { stand: '', q: '', only: '', place: '' };
+const stTodo = () => (D.stReports || []).filter(r => r.status === 'open').length + (D.stChecks || []).filter(c => !c.ok && !c.seen).length;
+const stPlace = id => (D.stPlaces || []).find(p => p.id === id);
+const stPlaceName = id => { const p = stPlace(id); return p ? `${p.name_en} (${p.name_mr})` : id || ''; };
+function stEnsure() {
+  if (!D.stPlaces && !A.stLoadingPlaces) {
+    A.stLoadingPlaces = true;
+    Promise.all([fetchAll('st_places', 'id,name_mr,name_en,lat,lng,district,is_stand,approx', q => q.order('id')),
+      count('st_trips'), count('st_trips', q => q.contains('flags', ['check'])), count('st_trips', q => q.eq('hidden', true)), count('st_trips', q => q.eq('updated_by', 'admin'))])
+      .then(([p, n, c, h, a]) => { D.stPlaces = p; D.stCount = { n, c, h, a }; A.stLoadingPlaces = false; draw(); })
+      .catch(e => { A.stLoadingPlaces = false; toast('Could not load ST places: ' + (e.message || e)); });
+  }
+  if (A.st.stand && D.stTripsFor !== A.st.stand && !A.stLoadingTrips) {
+    A.stLoadingTrips = true;
+    fetchAll('st_trips', 'id,kind,from_place,to_place,dep_time,label,via,bus_type,flags,note,source,board,src_line,hidden,updated_by,updated_at,route_id',
+      q => q.eq('from_place', A.st.stand).order('dep_time'))
+      .then(t => { D.stTrips = t; D.stTripsFor = A.st.stand; A.stLoadingTrips = false; draw(); })
+      .catch(e => { A.stLoadingTrips = false; toast('Could not load the buses: ' + (e.message || e)); });
+  }
+}
+function stCheckHTML() {
+  const c = (D.stChecks || [])[0];
+  if (!c) return `<div class="panel" style="margin-bottom:16px"><b>MSRTC timetable check</b><p class="fine">No check has run yet. It runs on the 1st of each month from GitHub (.github/workflows/st-timetable-check.yml).</p></div>`;
+  const unseen = (D.stChecks || []).filter(x => !x.ok && !x.seen);
+  return `<div class="panel" style="margin-bottom:16px"><b>MSRTC timetable check</b> <span class="fine">Last checked ${fmtDate(c.checked_at)} ${new Date(c.checked_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span>
+    ${c.ok ? '<p><span class="tag ok">No change</span> The timetable PDFs on MSRTC are the same as the ones typed in.</p>' : ''}
+    ${unseen.map(x => `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--mango-soft);color:var(--mango-ink)"><b>${fmtDate(x.checked_at)}: ${(x.changed || []).length ? 'MSRTC changed its timetables.' : 'The check could not read the MSRTC website.'}</b> ${esc(x.note)}
+      <ul>${(x.changed || []).map(ch => `<li>${esc(ch.division || '')}: <a href="${esc(ch.url || '#')}" target="_blank" rel="noopener">${esc(ch.what || 'PDF')}</a> <small>${esc(ch.was || '')} → ${esc(ch.now || '')}</small></li>`).join('')}</ul>
+      <p class="fine">${(x.changed || []).length ? 'Open the new PDF, compare it with the bus times below (or ask for the typed file data/st-timetable to be updated), then press Mark read.'
+        : 'The MSRTC website often does not answer the GitHub servers. To check from a home connection, ask Claude to run "python tools/st_check_msrtc.py --dry-run" on your computer, then press Mark read.'}</p>
+      <button class="btn" data-act="st-seen" data-id="${x.id}">Mark read</button></div>`).join('')}</div>`;
+}
+// A stop someone sent (website "Report a mistake" > "A stop is missing or in the wrong place", migration 0042): check
+// the spot on the map, then save it as a new place or as the right spot of a place we have. The next bus-time import
+// keeps it (st_places.fixed) and puts it on the buses whose road passes it.
+const stSlug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+function stStopHTML(r) {
+  const near = r.lat != null ? (D.stPlaces || []).filter(p => p.lat != null).map(p => [p, Math.hypot(p.lat - r.lat, (p.lng - r.lng) * Math.cos(r.lat * Math.PI / 180)) * 111.3])
+    .sort((a, b) => a[1] - b[1]).slice(0, 3) : [];
+  const id = stSlug(r.stop_name);
+  return `<tr><td>${fmtDate(r.created_at)}<br><span class="tag warn">stop</span></td>
+    <td class="wrapcell"><b>${esc(r.stop_name || '')}</b>${r.lat != null ? ` · <a href="https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=17/${r.lat}/${r.lng}" target="_blank" rel="noopener">see the spot</a>
+        <small>(${r.lat.toFixed(5)}, ${r.lng.toFixed(5)}${r.acc != null ? `, phone GPS ± ${Math.round(r.acc)} m` : ', tapped on the map'})</small>` : ''}<br>
+      <small>${esc(r.message)}</small>${near.length ? `<br><small>Nearest places we have: ${near.map(([p, d]) => `${esc(p.name_en)} <code>${esc(p.id)}</code> ${d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1) + ' km'}`).join(' · ')}</small>` : ''}
+      <div data-stop="${r.id}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <input class="inp" list="st-places" data-f="id" value="${esc(near[0] && near[0][1] < 0.3 && stSlug(near[0][0].name_en) === id ? near[0][0].id : id)}" placeholder="place id" style="width:170px" title="A place id from the list updates that place; a new id adds a stop">
+        <input class="inp" data-f="name_en" value="${esc(r.stop_name || '')}" placeholder="English name" style="width:170px">
+        <input class="inp" data-f="name_mr" placeholder="मराठी नाव" style="width:150px">
+        <input class="inp" data-f="lat" value="${r.lat ?? ''}" placeholder="lat" style="width:100px"><input class="inp" data-f="lng" value="${r.lng ?? ''}" placeholder="lng" style="width:100px">
+        <button class="btn primary" data-act="st-stopsave" data-id="${r.id}">Save this stop</button></div></td>
+    <td><a href="${SITE_URL}bus?from=${encodeURIComponent(r.from_place || '')}${r.to_place ? `&to=${encodeURIComponent(r.to_place)}` : ''}" target="_blank" rel="noopener">Open on site</a></td>
+    <td><button class="btn teal" data-act="st-done" data-id="${r.id}">Done</button> <button class="btn danger" data-act="st-repdel" data-id="${r.id}">Delete</button></td></tr>`;
+}
+function stReportsHTML() {
+  const open = (D.stReports || []).filter(r => r.status === 'open');
+  if (!open.length) return '';
+  return `<div class="panel" style="margin-bottom:16px"><b>Corrections people sent</b> <span class="fine">(from "Report a mistake" on the website's ST Bus page. A stop is added only after you check its spot and press Save this stop.)</span>
+    <table><tbody>${open.map(r => r.kind === 'stop' ? stStopHTML(r) : `<tr><td>${fmtDate(r.created_at)}</td><td class="wrapcell">${esc(r.message)}</td>
+      <td><a href="${SITE_URL}bus?from=${encodeURIComponent(r.from_place || '')}${r.to_place ? `&to=${encodeURIComponent(r.to_place)}` : ''}" target="_blank" rel="noopener">Open on site</a>
+        ${r.from_place ? ` · <a href="#" data-act="st-stand" data-id="${esc(r.from_place)}">Show buses</a>` : ''}</td>
+      <td><button class="btn teal" data-act="st-done" data-id="${r.id}">Done</button> <button class="btn danger" data-act="st-repdel" data-id="${r.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function stTripRow(t) {
+  const fl = new Set(t.flags || []);
+  return `<tr data-st="${t.id}"${t.hidden ? ' style="opacity:.55"' : ''}>
+    <td><input class="inp" type="time" value="${esc(String(t.dep_time).slice(0, 5))}" data-f="dep_time" style="width:110px"></td>
+    <td><input class="inp" list="st-places" value="${esc(t.to_place)}" data-f="to_place" style="width:180px"><br><small>${esc(stPlaceName(t.to_place))}</small></td>
+    <td><input class="inp" value="${esc(t.label)}" data-f="label" style="width:150px"></td>
+    <td><select class="inp" data-f="bus_type">${Object.entries(ST_TYPES).map(([k, l]) => `<option value="${k}"${t.bus_type === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td><label><input type="checkbox" data-f="check"${fl.has('check') ? ' checked' : ''}> check</label><br><small>${[...fl].filter(f => f !== 'check').map(f => ST_FLAGS[f] || f).join(', ')}</small></td>
+    <td><input class="inp" value="${esc(t.note)}" data-f="note" style="width:200px"><br><small>${esc(t.kind === 'arr' ? 'coming in · ' : '')}${esc(t.source)} · ${esc(t.src_line)}${t.updated_by === 'admin' ? ' · changed by you' : ''}</small></td>
+    <td><button class="btn teal" data-act="st-save" data-id="${t.id}">Save</button> <button class="btn" data-act="st-hide" data-id="${t.id}" data-hidden="${t.hidden ? 0 : 1}">${t.hidden ? 'Show' : 'Hide'}</button> <button class="btn danger" data-act="st-del" data-id="${t.id}">Delete</button></td></tr>`;
+}
+function stHTML() {
+  const c = D.stCount || {}, stands = (D.stPlaces || []).filter(p => p.is_stand).sort((a, b) => a.name_en.localeCompare(b.name_en));
+  const q = A.st.q.toLowerCase();
+  const trips = D.stTripsFor === A.st.stand ? (D.stTrips || []).filter(t => (!q || [t.dep_time, t.to_place, t.label, t.note, stPlaceName(t.to_place)].join(' ').toLowerCase().includes(q))
+    && (!A.st.only || (A.st.only === 'check' ? (t.flags || []).includes('check') : A.st.only === 'hidden' ? t.hidden : A.st.only === 'admin' ? t.updated_by === 'admin' : t.kind === 'arr'))) : null;
+  const pl = stPlace(A.st.place);
+  return `<div class="stats">${[[c.n, 'bus times'], [c.c, 'marked "check this time"'], [c.h, 'hidden'], [c.a, 'changed by you'], [(D.stReports || []).filter(r => r.status === 'open').length, 'corrections waiting']]
+      .map(([n, l]) => `<div class="stat"><b>${n ?? '—'}</b>${l}</div>`).join('')}</div>
+    ${stCheckHTML()}${stReportsHTML()}
+    <div class="panel" style="margin-bottom:16px"><b>Bus times</b> <span class="fine">Pick a stand. A time you change, hide or add stays when the timetable is imported again.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <select class="inp" id="st-stand"><option value="">Pick a stand…</option>${stands.map(p => `<option value="${esc(p.id)}"${A.st.stand === p.id ? ' selected' : ''}>${esc(p.name_en)} · ${esc(p.name_mr)}</option>`).join('')}</select>
+        <input class="inp" id="st-q" type="search" placeholder="Search time, place or note" value="${esc(A.st.q)}">
+        <select class="inp" id="st-only"><option value="">All</option><option value="check"${A.st.only === 'check' ? ' selected' : ''}>Only "check this time"</option><option value="hidden"${A.st.only === 'hidden' ? ' selected' : ''}>Only hidden</option><option value="admin"${A.st.only === 'admin' ? ' selected' : ''}>Only changed by you</option><option value="arr"${A.st.only === 'arr' ? ' selected' : ''}>Only "coming in" times</option></select>
+      </div>
+      <datalist id="st-places">${(D.stPlaces || []).map(p => `<option value="${esc(p.id)}">${esc(p.name_en)} · ${esc(p.name_mr)}</option>`).join('')}</datalist>
+      ${!A.st.stand ? '<p class="fine">Pick a stand to see its buses.</p>' : !trips ? '<p class="fine">Loading…</p>' : `
+        <table><thead><tr><th>Leaves</th><th>To (place id)</th><th>Printed as</th><th>Bus</th><th>Marks</th><th>Note · from</th><th></th></tr></thead><tbody>
+          <tr data-st="new"><td><input class="inp" type="time" data-f="dep_time" style="width:110px"></td><td><input class="inp" list="st-places" data-f="to_place" placeholder="place id" style="width:180px"></td>
+            <td><input class="inp" data-f="label" placeholder="as on the board" style="width:150px"></td><td><select class="inp" data-f="bus_type">${Object.entries(ST_TYPES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></td>
+            <td></td><td><input class="inp" data-f="note" placeholder="e.g. पाली मार्गे" style="width:200px"></td><td><button class="btn primary" data-act="st-add">Add this bus</button></td></tr>
+          ${trips.map(stTripRow).join('')}</tbody></table>
+        <p class="fine">${trips.length} shown. A bus added here is found when someone searches from this stand to its place; it gets no road route.</p>`}
+    </div>
+    <div class="panel"><b>A place's name or map point</b> <span class="fine">When a stand or village shows in the wrong spot on the map.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+        <input class="inp" id="st-place" list="st-places" placeholder="place id" value="${esc(A.st.place)}" style="width:200px">
+        ${pl ? `<input class="inp" id="st-pen" value="${esc(pl.name_en)}" style="width:180px"><input class="inp" id="st-pmr" value="${esc(pl.name_mr)}" style="width:160px">
+          <input class="inp" id="st-plat" value="${pl.lat ?? ''}" placeholder="lat" style="width:110px"><input class="inp" id="st-plng" value="${pl.lng ?? ''}" placeholder="lng" style="width:110px">
+          <button class="btn teal" data-act="st-psave">Save place</button>
+          ${pl.lat != null ? `<a href="https://www.openstreetmap.org/?mlat=${pl.lat}&mlon=${pl.lng}#map=14/${pl.lat}/${pl.lng}" target="_blank" rel="noopener">See it on the map</a>` : '<small>no map point yet</small>'}${pl.approx ? ' <span class="tag warn">point is a guess</span>' : ''}` : '<small>Type a place id (pick from the list).</small>'}
+      </div></div>`;
+}
+function stRowValues(tr) {
+  const v = {};
+  tr.querySelectorAll('[data-f]').forEach(x => { v[x.dataset.f] = x.type === 'checkbox' ? x.checked : x.value.trim(); });
+  return v;
+}
+const stReload = () => { D.stTripsFor = null; D.stCount = null; D.stPlaces = null; stEnsure(); };
+async function stAct(el) {
+  const d = el.dataset, id = d.id;
+  switch (d.act) {
+    case 'st-stand': A.st.stand = id; A.st.q = ''; draw(); return;
+    case 'st-seen': return run(el, 'Saving…', async () => { must(await sb.from('st_source_checks').update({ seen: true }).eq('id', id)); await loadAll(); });
+    case 'st-done': return run(el, 'Saving…', async () => { must(await sb.from('st_reports').update({ status: 'done' }).eq('id', id)); await loadAll(); });
+    case 'st-repdel': if (!confirm('Delete this correction?')) return;
+      return run(el, 'Deleting…', async () => { must(await sb.from('st_reports').delete().eq('id', id)); await loadAll(); });
+    case 'st-save': {
+      const t = (D.stTrips || []).find(x => String(x.id) === id), v = stRowValues(el.closest('tr'));
+      if (!/^\d\d:\d\d$/.test(v.dep_time) || !stPlace(v.to_place)) { toast('Give a time and a place id from the list.'); return; }
+      const flags = new Set(t.flags || []); v.check ? flags.add('check') : flags.delete('check');
+      const ch = { dep_time: v.dep_time, to_place: v.to_place, label: v.label, bus_type: v.bus_type, note: v.note, flags: [...flags] };
+      if (v.to_place !== t.to_place) ch.route_id = null; // the road route was for the old place
+      return run(el, 'Saving…', async () => { must(await sb.from('st_trips').update(ch).eq('id', id)); stReload(); toast('Saved. The website shows it now.'); });
+    }
+    case 'st-hide': return run(el, 'Saving…', async () => { must(await sb.from('st_trips').update({ hidden: d.hidden === '1' }).eq('id', id)); stReload(); });
+    case 'st-del': if (!confirm('Delete this bus time for good? (Hide keeps it, so you can show it again.)')) return;
+      return run(el, 'Deleting…', async () => { must(await sb.from('st_trips').delete().eq('id', id)); stReload(); });
+    case 'st-add': {
+      const v = stRowValues(el.closest('tr')), from = stPlace(A.st.stand);
+      if (!/^\d\d:\d\d$/.test(v.dep_time) || !stPlace(v.to_place)) { toast('Give a time and a place id from the list.'); return; }
+      return run(el, 'Adding…', async () => {
+        must(await sb.from('st_trips').insert({ kind: 'dep', from_place: A.st.stand, to_place: v.to_place, dep_time: v.dep_time, label: v.label || stPlace(v.to_place).name_mr,
+          bus_type: v.bus_type, note: v.note, source: 'admin', board: from ? from.name_mr : '', updated_by: 'admin' }));
+        stReload(); toast('Added. The website shows it now.');
+      });
+    }
+    case 'st-stopsave': {
+      const v = stRowValues(el.closest('[data-stop]')), lat = parseFloat(v.lat), lng = parseFloat(v.lng), old = stPlace(v.id);
+      if (!/^[a-z0-9-]{1,60}$/.test(v.id)) { toast('The place id is small letters, numbers and - only, e.g. mhapan-vitthal-mandir.'); return; }
+      if (!isFinite(lat) || !isFinite(lng) || lat < 15 || lat > 21 || lng < 72 || lng > 81) { toast('Give the spot (lat and lng) of the stop.'); return; }
+      if (!v.name_en || (!old && !v.name_mr)) { toast('Give the English and the Marathi name.'); return; }
+      if (old && !confirm(`Move "${old.name_en}" (${old.id}) to this spot?`)) return;
+      const row = { name_en: v.name_en, lat, lng, approx: false, fixed: true, updated_at: new Date().toISOString(), ...(v.name_mr ? { name_mr: v.name_mr } : {}) };
+      return run(el, 'Saving…', async () => {
+        must(old ? await sb.from('st_places').update(row).eq('id', v.id)
+          : await sb.from('st_places').insert({ id: v.id, district: '', is_stand: false, ...row }));
+        must(await sb.from('st_reports').update({ status: 'done' }).eq('id', id));
+        stReload(); await loadAll();
+        toast(old ? 'Saved. The stop is at its new spot.' : 'Added. It shows in the search now; buses passing it get it at the next bus-time import.');
+      });
+    }
+    case 'st-psave': {
+      const lat = parseFloat($('#st-plat').value), lng = parseFloat($('#st-plng').value);
+      const ch = { name_en: $('#st-pen').value.trim(), name_mr: $('#st-pmr').value.trim(), lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null, approx: false, fixed: true, updated_at: new Date().toISOString() };
+      if (!ch.name_en || !ch.name_mr) { toast('Give both names.'); return; }
+      return run(el, 'Saving…', async () => { must(await sb.from('st_places').update(ch).eq('id', A.st.place)); stReload(); toast('Saved. Phones see it within a day.'); });
+    }
+  }
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-act^="st-"]'); if (el) { e.preventDefault(); stAct(el); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'st-stand') { A.st.stand = e.target.value; A.st.q = ''; draw(); }
+  else if (e.target.id === 'st-only') { A.st.only = e.target.value; draw(); }
+  else if (e.target.id === 'st-place') { A.st.place = e.target.value.trim(); draw(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'st-q') return;
+  A.st.q = e.target.value; const pos = e.target.selectionStart; draw();
+  const q = $('#st-q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); }
+});
+const hexOf = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+function bytesB64(u) { let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); }
+async function saveBiteFile(user, date, name, bytes) {
+  const r = await fetch(`/record?kind=bite&user=${encodeURIComponent(user)}&date=${date}&name=${encodeURIComponent(name)}`, { method: 'POST', headers: { 'X-Admin-Token': LOCAL_TOKEN }, body: bytesB64(bytes) });
+  const back = (await r.text()).trim();
+  if (!r.ok || back !== hexOf(await crypto.subtle.digest('SHA-256', bytes))) throw new Error('the copy on this laptop did not match (' + (r.ok ? 'different file' : back) + ')');
+}
+async function archiveBites(btn) {
+  const due = biteDue(), log = $('#archlog');
+  let done = 0, failed = 0;
+  for (const b of due) {
+    try {
+      const user = (b.author_username || 'user-' + b.user_id.slice(0, 8)).toLowerCase().replace(/[^a-z0-9_.-]/g, '').padEnd(3, '_');
+      const date = b.created_at.slice(0, 10), name = b.path.split('/')[1], base = name.replace(/\.[a-z0-9]+$/, '');
+      const res = await fetch(biteFile(b), { cache: 'no-store' });
+      if (!res.ok) throw new Error('download ' + res.status);
+      await saveBiteFile(user, date, name, new Uint8Array(await res.arrayBuffer()));
+      const { data: cm } = await sb.from('bite_comments').select('author_name,body,created_at').eq('bite_id', b.id).order('created_at');
+      const info = { id: b.id, by: b.author_name, username: b.author_username, kind: b.kind, seconds: b.seconds, caption: b.caption, likes: b.likes, posted: b.created_at, comments: cm || [] };
+      await saveBiteFile(user, date, base + '.json', new TextEncoder().encode(JSON.stringify(info, null, 1)));
+      must(await sb.storage.from('bites').remove([b.path]));
+      must(await sb.from('bites').delete().eq('id', b.id));
+      done++;
+      if (log) log.textContent = `Saved and removed ${done} of ${due.length}…`;
+    } catch (e) { failed++; console.error(e); if (log) log.textContent = `Problem with one Bite (it stays online for next time): ${e.message || e}`; }
+  }
+  recordChange('Bites saved to Records\\Bites and removed online', `${done} saved${failed ? `, ${failed} left for next time` : ''}`);
+  toast(failed ? `${done} saved. ${failed} could not be saved and stay online for next time.` : `${done} Bite${done === 1 ? '' : 's'} saved to this laptop and removed online.`);
+  await loadAll();
+}
+function reportsHTML() {
+  const open = D.reports.filter(r => r.status === 'open'), closed = D.reports.filter(r => r.status !== 'open');
+  const table = (rows, acts) => `<table><thead><tr><th>Reported on</th><th>What</th><th>Reason</th><th>Reported by</th><th></th></tr></thead><tbody>
+    ${rows.map(r => { const t = reportTarget(r); return `<tr><td>${fmtDate(r.created_at)}</td><td class="wrapcell">${t.label}${t.link ? `<br>${t.link}` : ''}</td><td class="wrapcell">${esc(r.reason)}</td><td>${r.reporter_id ? userCell(r.reporter_id) : '<small>—</small>'}</td>
+      <td>${acts ? `<div class="acts">${t.hide || ''}<button class="btn" data-act="report-status" data-status="resolved" data-id="${r.id}">Done</button><button class="btn" data-act="report-status" data-status="dismissed" data-id="${r.id}">Not a problem</button></div>` : `<span class="tag mute">${esc(r.status)}</span>`}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<h2>Open reports</h2><div class="panel">${open.length ? table(open, true) : '<div class="empty">No open reports.</div>'}</div>
+    ${closed.length ? `<h2>Closed</h2><div class="panel">${table(closed.slice(0, 200), false)}</div>` : ''}`;
+}
+
+function bizHTML() {
+  const list = D.biz.filter(b => { const u = userById(b.owner_id); return matches(b.name, b.gaon, stName(b.station_key), b.phone, b.contact_person, u?.username, D.cats[b.category], b.pincode); });
+  const now = Date.now();
+  return `<div class="tools">${searchBox('Search name, gaon, phone, owner…')}<span class="fine">${list.length} of ${D.biz.length}</span><button class="btn" data-act="csv-biz" style="margin-left:auto">Download as Excel (CSV)</button></div>
+    <div class="panel">${list.length ? `<table><thead><tr><th>Business</th><th>Type</th><th>Place</th><th>Contact</th><th>Owner</th><th>Items</th><th>Status</th><th>Featured</th><th>Listed</th><th></th></tr></thead><tbody>
+      ${list.map(b => { const feat = b.featured_until && Date.parse(b.featured_until) > now; return `<tr>
+        <td><b>${esc(b.name)}</b></td><td>${esc(D.cats[b.category] || b.category)}</td><td>${esc(place(b.gaon, b.station_key))}<br><small>${esc(b.pincode)}</small></td>
+        <td>${esc(b.contact_person)}<br>${telLink(b.phone)}</td><td>${userCell(b.owner_id)}${bizCount(b.owner_id) > 1 ? `<br><small>${bizCount(b.owner_id)} listings</small>` : ''}</td><td>${itemCount(b.id) || '<small>—</small>'}</td>
+        <td>${b.status === 'live' ? '<span class="tag ok">Live</span>' : '<span class="tag mute">Hidden</span>'}</td>
+        <td>${feat ? `<span class="tag warn">until ${fmtDate(b.featured_until)}</span>` : '<small>—</small>'}</td><td>${fmtDate(b.created_at)}</td>
+        <td><div class="acts">${siteLink('biz-' + b.id)}
+          ${b.status === 'live' ? `<button class="btn danger" data-act="biz-status" data-status="hidden" data-id="${b.id}">Hide</button>` : `<button class="btn" data-act="biz-status" data-status="live" data-id="${b.id}">Show again</button>`}
+          ${feat ? `<button class="btn" data-act="biz-feature" data-days="0" data-id="${b.id}">Stop featuring</button>` : `<button class="btn" data-act="biz-feature" data-days="7" data-id="${b.id}">Feature 7 days</button><button class="btn" data-act="biz-feature" data-days="30" data-id="${b.id}">30 days</button>`}</div></td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No businesses found.</div>'}</div>`;
+}
+
+function usersHTML() {
+  const list = D.users.filter(u => { const p = D.priv[u.id] || {}; return matches(u.full_name, u.username, u.gaon, stName(u.station_key), p.phone, p.email, p.pincode); });
+  return `<div class="tools">${searchBox('Search name, username, phone, email, gaon…')}<span class="fine">${list.length} of ${D.users.length}</span><button class="btn" data-act="csv-users" style="margin-left:auto">Download as Excel (CSV)</button></div>
+    <div class="panel">${list.length ? `<table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Place</th><th>Pincode</th><th>Type</th><th>Listings</th><th>Joined</th><th>Last login</th><th>News writer</th><th>Message</th></tr></thead><tbody>
+      ${list.map(u => { const p = D.priv[u.id] || {}, n = bizCount(u.id), a = D.act?.[u.id] || {}; return `<tr><td><b>${esc(u.full_name)}</b><br><small>@${esc(u.username)}</small></td><td>${telLink(p.phone)}</td><td>${esc(p.email)}</td>
+        <td>${esc(place(u.gaon, u.station_key))}</td><td>${esc(p.pincode)}</td><td>${n ? 'Seller' : u.role === 'seller' ? 'Seller (no listing yet)' : 'Buyer'}</td><td>${u.role === 'seller' || n ? `${n} of ${limitOf(u.id)}${D.limits?.[u.id] ? ' <span class="tag info">allowed more</span>' : ''} <button class="btn" data-act="limit" data-id="${u.id}">Change</button>` : n}</td><td>${fmtDate(u.created_at)}</td>
+        <td>${fmtDate(a.last_login) || '<small>never</small>'}</td>
+        <td>${D.writers.has(u.id) ? `<span class="tag ok">Writer</span> <button class="btn" data-act="writer" data-on="0" data-id="${u.id}">Remove</button>` : `<button class="btn" data-act="writer" data-on="1" data-id="${u.id}">Allow news</button>`}</td>
+        <td>${u.id === A.session?.user?.id ? '' : `<button class="btn" data-act="msg-user" data-id="${u.id}">Message</button>`}</td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No people found.</div>'}</div>`;
+}
+
+// Automatic news (migration 0037, tools/auto_news.py): made by Gemini from a newspaper story or Wikipedia, 9 a day.
+// 'live' (owner, 26 Oct 2026): shown at once; 'review': each one waits hidden here until Approve; 'off': none are made.
+// To change the text or add a photo: on the website, logged in with the account that owns the "Posted as" listing.
+const autoWaiting = () => D.news.filter(n => n.auto && n.hidden);
+function autoNewsPanel() {
+  const mode = D.settings.auto_news || 'review', bizId = D.settings.auto_news_business || '';
+  const mine = D.biz.filter(b => b.owner_id === A.session?.user?.id || b.id === bizId);
+  const o = (v, l, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${l}</option>`;
+  const made = D.news.filter(n => n.auto), today = new Date().toDateString();
+  return `<div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 8px">Automatic news</h2>
+    <p class="fine" style="margin:0 0 10px">Gemini writes one Marathi news from a newspaper's Maharashtra story at 8:07, 9:37, 11:07, 12:37, 2:07, 3:37, 5:07 and 6:37, and a "Maharashtra history" at 7:07 am from Wikipedia. ${made.filter(n => new Date(n.created_at).toDateString() === today).length} made today, ${made.length} in all.
+      To change a news's text or add a photo, open it on the website while logged in with the account that owns the listing below, and click Edit. Delete or hide it here or there.</p>
+    <div class="tools" style="margin:0">
+      <label>New automatic news <select id="autonews">${o('live', 'Show at once', mode)}${o('review', 'Wait for my OK (Approve below)', mode)}${o('off', 'Off: make none', mode)}</select></label>
+      <label>Posted as <select id="autonewsbiz">${o('', 'The listing I last posted news from', bizId)}${mine.map(b => o(b.id, esc(b.name), bizId)).join('')}</select></label>
+      ${autoWaiting().length ? `<span class="tag warn">${autoWaiting().length} waiting for your OK</span>` : ''}
+    </div></div>`;
+}
+function newsHTML() {
+  const list = D.news.filter(n => { const b = bizById(n.business_id); return matches(n.title, n.summary, n.body, b?.name, n.gaon, stName(n.station_key)); })
+    .sort((x, y) => (y.auto && y.hidden) - (x.auto && x.hidden)); // automatic news waiting for an OK first
+  const reach = n => n.scope === 'konkan' ? 'All Maharashtra' : n.scope === 'district' ? D.stations[n.station_key]?.district + ' district' : n.scope === 'gaon' ? place(n.gaon, n.station_key) : stName(n.station_key);
+  const src = n => { const l = D.autoLog?.[n.id]; return l ? `<br><small>${l.mode === 'history' ? 'From Wikipedia' : 'From ' + esc(l.source_name || 'a newspaper')}: <a href="${esc(l.source_url)}" target="_blank" rel="noopener">read the original</a></small>` : ''; };
+  return `${autoNewsPanel()}<div class="tools">${searchBox('Search headline, text, business…')}<span class="fine">${list.length} of ${D.news.length} · Only people you allow in <b>Users → News writer</b> can post (${D.writers.size} now). They also need a business listing.</span></div>
+    <div class="panel">${list.length ? `<table><thead><tr><th>Posted</th><th>News</th><th>Business</th><th>For</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map(n => { const b = bizById(n.business_id); return `<tr><td>${fmtTime(n.created_at)}</td><td class="wrapcell">${n.auto ? '<span class="tag">Automatic</span> ' : ''}<b>${esc(n.title)}</b><br>${n.summary ? `<small><b>Card:</b> ${esc(n.summary)}</small><br>` : ''}<small>${esc(n.body)}</small>${src(n)}</td>
+        <td>${b ? esc(b.name) : '<small>—</small>'}</td><td>${esc(reach(n))}</td><td>${n.hidden ? (n.auto ? '<span class="tag warn">Waiting for OK</span>' : '<span class="tag mute">Hidden</span>') : '<span class="tag ok">Shown</span>'}</td>
+        <td>${n.hidden ? `<button class="btn${n.auto ? ' primary' : ''}" data-act="news-hide" data-hidden="0" data-id="${n.id}">${n.auto ? 'Approve' : 'Show again'}</button>` : `<button class="btn danger" data-act="news-hide" data-hidden="1" data-id="${n.id}">Hide</button>`}${n.auto ? ` <button class="btn danger" data-act="news-del" data-id="${n.id}">Delete</button>` : ''}</td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No news found.</div>'}</div>`;
+}
+
+/* ================= Visitors and members, first on the Overview (owner, 2026-10-20) ================= */
+// Visits come from the site's visit counter (migration 0031): one per browser visit, totals only. "This hour" is
+// the clock hour, India time: the nearest to "live" without following anyone. Members are profiles (people who
+// signed up). Both are read again every minute while the Overview is open.
+const LIVE = { at: 0, v: null, m: null };
+async function liveLoad() {
+  const t = todayIST(), y0 = t.slice(0, 4) + '-01-01', m0 = t.slice(0, 8) + '01';
+  try {
+    const [days, hours, total, year, month, today, sellers] = await Promise.all([
+      sb.rpc('admin_visit_days', { p_from: y0, p_to: t }), sb.rpc('admin_visit_hours', { p_from: t, p_to: t }),
+      count('profiles'), count('profiles', q => q.gte('created_at', y0)), count('profiles', q => q.gte('created_at', m0)),
+      count('profiles', q => q.gte('created_at', new Date(Date.parse(t) - 5.5 * 36e5).toISOString())), count('profiles', q => q.eq('role', 'seller')),
+    ]);
+    LIVE.v = days.error || hours.error ? null : { days: days.data || [], hours: hours.data || [] };
+    LIVE.m = { total, year, month, today, sellers };
+  } catch (e) { console.error(e); }
+  LIVE.at = Date.now();
+  const box = $('#livebox'); if (box) box.outerHTML = liveHTML();
+}
+function liveHTML() {
+  if (!LIVE.at && !LIVE.loading) { LIVE.loading = true; liveLoad().finally(() => { LIVE.loading = false; }); }
+  const t = todayIST(), h = new Date(Date.now() + 5.5 * 36e5).getUTCHours(), v = LIVE.v, m = LIVE.m || {};
+  const sum = f => v ? v.days.filter(x => +x.hour === -1 && f(x.day)).reduce((s, x) => s + +x.visits, 0) : null;
+  const hourN = hh => v ? +(v.hours.find(x => +x.hour === hh)?.visits || 0) : null;
+  const tile = (n, label, tab) => `<div class="stat"${tab ? ` data-tab="${tab}" style="cursor:pointer"` : ''}><b>${n == null ? '—' : num(n)}</b>${label}</div>`;
+  return `<div id="livebox">
+    <h2>Visitors <small class="fine">${LIVE.at ? `updated ${new Date(LIVE.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}, again every minute` : 'loading…'}</small></h2>
+    <div class="stats">${tile(hourN(h), `this hour (since ${h}:00)`)}${tile(h ? hourN(h - 1) : null, 'the hour before')}${tile(sum(d => d === t), 'today')}
+      ${tile(sum(d => d >= t.slice(0, 8) + '01'), 'this month')}${tile(sum(() => true), `this year (${t.slice(0, 4)})`, 'analytics')}</div>
+    ${v ? '' : '<p class="fine">Visit numbers start once the visit counter is on (migration 0031 and the visit key).</p>'}
+    <h2>Members</h2>
+    <div class="stats">${tile(m.total, 'members signed up', 'users')}${tile(m.today, 'joined today')}${tile(m.month, 'joined this month')}${tile(m.year, 'joined this year')}
+      ${tile(m.sellers, 'sellers')}${tile(m.total == null || m.sellers == null ? null : m.total - m.sellers, 'buyers')}
+      <div class="stat"><b>${paidStartOf() && paidStartOf() <= todayIST() ? '0' : '—'}</b>paid subscribers <small class="fine">(counted once paid plans start)</small></div></div>
+  </div>`;
+}
+setInterval(() => { if (A.session && A.tab === 'overview' && document.visibilityState === 'visible') liveLoad(); }, 60000);
+
+/* ================= Free period, Season box, Analytics (docs/designs/konkan-ads-plan.md, sections K and L) ================= */
+// Free period: site_settings.paid_start. Before that date everyone lists free and sees no seller ads; on it, paid
+// plans start and seller ads open (website/js/ads.js reads it). Empty = everything stays free.
+const paidStartOf = () => typeof D.settings.paid_start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(D.settings.paid_start) ? D.settings.paid_start : '';
+const addMonths = (iso, n) => { const d = new Date(Date.parse(iso)); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+const realPaid = () => (D.payments || []).some(x => x.status === 'paid' && x.method !== 'gift');
+function freePeriodHTML() {
+  const ps = paidStartOf(), base = ps && ps > todayIST() ? ps : todayIST();
+  return `<div class="panel" style="padding:14px 16px;margin:20px 0 18px"><b>Free period for everyone</b>
+    ${ps && realPaid() ? `<p class="fine" style="margin:4px 0 8px;color:var(--lat)"><b>People have paid since this date.</b> Keep it fixed: their dates count from it. Change it only after a test (Razorpay test mode). To give everyone free time, use <b>Payments → Free time for everyone</b>.</p>` : ''}
+    <p class="fine" style="margin:4px 0 8px">${ps ? `Ends on <b>${fmtDate(ps)}</b>. From that day paid plans start and seller ads open. Until then everyone lists free and sees no seller ads.`
+      : 'No end date yet: everything stays free and seller ads stay off. The website says “Ads are coming soon”.'}</p>
+    <div class="tools" style="margin:0"><input class="inp" type="date" id="fp-date" value="${esc(ps)}" min="${todayIST()}" style="min-width:0">
+      <button class="btn teal" data-act="fp-save">Save date</button>
+      ${[1, 3, 6].map(n => `<button class="btn" data-act="fp-add" data-n="${n}">+${n} month${n > 1 ? 's' : ''}</button>`).join('')}
+      ${ps ? '<button class="btn" data-act="fp-clear">Remove the date (keep everything free)</button>' : ''}
+      <span class="fine">${ps ? `+3 months would make it ${fmtDate(addMonths(base, 3))}.` : ''}</span></div></div>`;
+}
+async function saveFreePeriod(btn, value) {
+  const ps = paidStartOf();
+  if (ps && realPaid() && !confirm('People have already paid since the start date, and their dates count from it.\n\nChange the date only after a Razorpay TEST. Change it anyway?')) return;
+  if (value && ps && value < ps && !confirm(`Make the free period end earlier, on ${fmtDate(value)}?`)) return;
+  if (value && !confirm(`Free period ends on ${fmtDate(value)}. From that day paid plans start and seller ads open. Save?`)) return;
+  if (!value && !confirm('Remove the end date? Everything stays free and seller ads stay off until you set a date again.')) return;
+  return run(btn, 'Saving…', async () => {
+    must(await sb.from('site_settings').upsert({ key: 'paid_start', value: value || '', updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+    recordChange('Free period: ' + (value ? 'ends ' + value : 'no end date'), '');
+    toast(value ? `Free period now ends on ${fmtDate(value)}.` : 'No end date: everything stays free.'); await loadAll();
+  });
+}
+
+// Season box: the red box first on the home page of the website and the app, only between its dates (migration 0030).
+const CAT_KEYS = ['hotel', 'tours', 'food', 'goods', 'services', 'fruits', 'cars', 'medical', 'programs', 'property'];
+const districts = () => [...new Set(Object.values(D.stations).map(s => s.district).filter(Boolean))].sort();
+const spState = x => { const t = todayIST(); return x.start_date > t ? 'soon' : x.end_date < t ? 'over' : 'on'; };
+const SP_TAG = { on: '<span class="tag ok">Showing now</span>', soon: '<span class="tag info">Starts later</span>', over: '<span class="tag mute">Ended</span>' };
+const spWhere = x => x.area === 'konkan' ? 'All Maharashtra + Goa' : x.area === 'district' ? x.target_district + ' district' : stName(x.target_station);
+function spBlank() { const t = todayIST(); return { id: null, title_en: '', title_mr: '', line_en: '', line_mr: '', start_date: t, end_date: addDays(t, 30), area: 'konkan', target_station: '', target_district: '', categories: [], listings: [] }; }
+function spFound() {
+  const sp = A.sp, q = (sp?.find || '').trim().toLowerCase(); if (q.length < 2) return '';
+  const l = D.biz.filter(b => b.status === 'live' && !sp.draft.listings.includes(b.id) && (b.name + ' ' + b.gaon + ' ' + stName(b.station_key)).toLowerCase().includes(q)).slice(0, 8);
+  return l.length ? `<div class="chips" style="margin-top:6px">${l.map(b => `<button type="button" class="btn" data-spadd="${b.id}">+ ${esc(b.name)} <small>${esc(place(b.gaon, b.station_key))}</small></button>`).join('')}</div>` : '<p class="fine">No live listing found.</p>';
+}
+function specialsHTML() {
+  const sp = A.sp ||= { draft: spBlank(), find: '' }, d = sp.draft, list = D.specials || [];
+  if (!D.spTotals) spTotalsLoad();
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
+  // the overlap note only once a box is being made or changed, not on the empty form
+  const overlap = d.id || d.title_en ? list.filter(x => x.id !== d.id && x.start_date <= d.end_date && d.start_date <= x.end_date) : [];
+  return `<h2>${d.id ? 'Change the season box' : 'Make a season box'}</h2>
+    <p class="fine" style="margin:-4px 0 10px">A red box shown first on the home page of the website and the app, only between its dates, for example “Mango season: Devgad and Ratnagiri hapus”. Pick business types, or choose up to 10 listings yourself. In a place where nothing can be shown, the box is left out. It has no “Ad” tag: it is your choice, not a paid ad.</p>
+    <div class="panel" style="margin-bottom:18px"><div class="form" id="spform">
+      <label>Title in English <small>up to 60 letters</small><input class="inp" id="sp-title_en" maxlength="60" value="${esc(d.title_en)}" placeholder="Mango season"></label>
+      <label>Title in Marathi <small>optional</small><input class="inp" id="sp-title_mr" maxlength="60" value="${esc(d.title_mr)}" placeholder="आंबा हंगाम"></label>
+      <label>One line in English <small>optional, up to 120 letters</small><input class="inp" id="sp-line_en" maxlength="120" value="${esc(d.line_en)}" placeholder="Devgad and Ratnagiri hapus, straight from the orchard"></label>
+      <label>One line in Marathi <small>optional</small><input class="inp" id="sp-line_mr" maxlength="120" value="${esc(d.line_mr)}"></label>
+      <label>From<input class="inp" type="date" id="sp-start_date" value="${esc(d.start_date)}"></label>
+      <label>Until (the last day it shows)<input class="inp" type="date" id="sp-end_date" value="${esc(d.end_date)}"></label>
+      <label>Show it in<select class="inp" id="sp-area">${opt('konkan', 'All Maharashtra + Goa', d.area)}${opt('district', 'One district', d.area)}${opt('station', 'One station area', d.area)}</select></label>
+      ${d.area === 'district' ? `<label>District<select class="inp" id="sp-target_district">${opt('', 'Choose…', d.target_district)}${districts().map(x => opt(x, x, d.target_district)).join('')}</select></label>` : ''}
+      ${d.area === 'station' ? `<label>Station<select class="inp" id="sp-target_station">${opt('', 'Choose…', d.target_station)}${Object.values(D.stations).sort((a, b) => a.name_en.localeCompare(b.name_en)).map(x => opt(x.key, x.name_en, d.target_station)).join('')}</select></label>` : ''}
+      <div class="wide"><b>Business types</b> <span class="fine">(the box shows live listings of these types in the visitor's place, featured first)</span>
+        <div class="checks" style="margin-top:6px">${CAT_KEYS.map(k => `<label><input type="checkbox" data-spcat="${k}" ${d.categories.includes(k) ? 'checked' : ''}> ${esc(D.cats[k] || k)}</label>`).join('')}</div></div>
+      <div class="wide"><b>Or choose listings yourself</b> <span class="fine">(up to 10; when you choose some, only these show)</span>
+        <div class="chips" style="margin:6px 0">${d.listings.map(id => { const b = bizById(id); return `<span class="chip">${esc(b ? b.name : 'Deleted listing')}<button type="button" data-sprm="${id}" aria-label="Remove">×</button></span>`; }).join('') || '<span class="fine">None chosen.</span>'}</div>
+        <input class="inp" id="sp-find" placeholder="Find a listing by name, gaon or station" value="${esc(sp.find)}" style="min-width:300px"><div id="sp-found">${spFound()}</div></div>
+      <div class="wide">${overlap.length ? `<p class="fine" style="color:var(--lat-strong)">These dates overlap with “${esc(overlap.map(x => x.title_en).join('”, “'))}”. Where both apply, the one that starts later shows.</p>` : ''}
+        <div class="spbox"><b style="font-family:var(--font-display);font-size:20px" id="sp-prev-t">${esc(d.title_en || 'Your title')}</b><br><span id="sp-prev-l">${esc(d.line_en || '')}</span></div>
+        <div class="tools" style="margin:12px 0 0"><button class="btn primary big" data-act="sp-save">${d.id ? 'Save changes' : 'Make the box'}</button>${d.id ? '<button class="btn" data-act="sp-new">Make a new one instead</button>' : ''}<span id="sp-err" class="fine" style="color:var(--lat-strong)"></span></div></div>
+    </div></div>
+    <h2>All season boxes</h2>
+    <div class="panel">${list.length ? `<table><thead><tr><th>Box</th><th>Dates</th><th>Where</th><th>Shows</th><th>Seen / people / taps</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map(x => { const n = D.spTotals?.[x.id]; return `<tr><td class="wrapcell"><b>${esc(x.title_en)}</b>${x.title_mr ? ` <small>${esc(x.title_mr)}</small>` : ''}<br><small>${esc(x.line_en || '')}</small></td>
+        <td>${fmtDate(x.start_date)} – ${fmtDate(x.end_date)}</td><td>${esc(spWhere(x))}</td>
+        <td class="wrapcell">${x.listings.length ? `${x.listings.length} chosen listing${x.listings.length > 1 ? 's' : ''}` : esc(x.categories.map(k => D.cats[k] || k).join(', '))}</td>
+        <td>${n ? `${num(n.views)} / ${num(n.people)} / ${num(n.clicks)}` : '<small>—</small>'}</td><td>${SP_TAG[spState(x)]}</td>
+        <td><div class="acts"><button class="btn" data-act="sp-edit" data-id="${x.id}">Change</button><button class="btn danger" data-act="sp-del" data-id="${x.id}">Delete</button></div></td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">No season boxes yet.</div>'}</div>`;
+}
+async function spTotalsLoad() {
+  D.spTotals = {};
+  const { data } = await sb.rpc('admin_special_totals', { p_from: '2026-01-01', p_to: todayIST() });
+  (data || []).forEach(x => { D.spTotals[x.special_id] = x; });
+  if (A.tab === 'specials' && data?.length) draw();
+}
+function spRead() { // the form's values into the draft, without drawing again (typing keeps its place)
+  const d = A.sp?.draft; if (!d || !$('#spform')) return;
+  ['title_en', 'title_mr', 'line_en', 'line_mr', 'start_date', 'end_date', 'area', 'target_station', 'target_district'].forEach(k => { const el = $('#sp-' + k); if (el) d[k] = el.value.trim(); });
+  d.categories = [...document.querySelectorAll('[data-spcat]:checked')].map(x => x.dataset.spcat);
+  const pt = $('#sp-prev-t'), pl = $('#sp-prev-l'); if (pt) pt.textContent = d.title_en || 'Your title'; if (pl) pl.textContent = d.line_en || '';
+}
+async function spSave(btn) {
+  spRead();
+  const d = A.sp.draft, err = $('#sp-err');
+  const msg = d.title_en.length < 2 ? 'Write a title in English.' : !d.start_date || !d.end_date ? 'Choose both dates.' : d.end_date < d.start_date ? 'The last day cannot be before the first.'
+    : d.area === 'station' && !d.target_station ? 'Choose the station.' : d.area === 'district' && !d.target_district ? 'Choose the district.'
+    : !d.categories.length && !d.listings.length ? 'Tick at least one business type, or choose listings.' : '';
+  if (msg) { err.textContent = msg; return; }
+  const row = { title_en: d.title_en, title_mr: d.title_mr || null, line_en: d.line_en || null, line_mr: d.line_mr || null, start_date: d.start_date, end_date: d.end_date,
+    area: d.area, target_station: d.area === 'station' ? d.target_station : null, target_district: d.area === 'district' ? d.target_district : null, categories: d.categories, listings: d.listings };
+  return run(btn, 'Saving…', async () => {
+    must(d.id ? await sb.from('home_specials').update(row).eq('id', d.id) : await sb.from('home_specials').insert(row));
+    recordChange(d.id ? 'Season box changed' : 'Season box made', `${d.title_en} | ${d.start_date} to ${d.end_date} | ${spWhere(row)}`);
+    toast(spState(row) === 'on' ? 'Saved. It shows on the home page now (phones get it on their next visit).' : `Saved. It shows from ${fmtDate(d.start_date)}.`);
+    A.sp = { draft: spBlank(), find: '' }; await loadAll();
+  });
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'sp-find') { A.sp.find = e.target.value; const f = $('#sp-found'); if (f) f.innerHTML = spFound(); return; }
+  if (e.target.closest('#spform')) spRead();
+});
+document.addEventListener('change', e => {
+  if (!e.target.closest('#spform')) return;
+  spRead(); if (e.target.id === 'sp-area' || e.target.type === 'date') draw();
+});
+document.addEventListener('click', e => {
+  const add = e.target.closest('[data-spadd]'), rm = e.target.closest('[data-sprm]');
+  if (!add && !rm) return;
+  spRead(); const d = A.sp.draft;
+  if (add) { if (d.listings.length >= 10) { toast('Up to 10 listings.'); return; } d.listings.push(add.dataset.spadd); A.sp.find = ''; }
+  else d.listings = d.listings.filter(x => x !== rm.dataset.sprm);
+  draw();
+});
+
+/* ---------- Analytics ---------- */
+// Counts only, worked out in the database (migration 0031): no visitor list, no internet addresses. A city comes from
+// the internet address and is approximate: phone networks often show a big city for people in villages.
+const AN_TABS = [['overview', 'Overview'], ['time', 'Time'], ['demand', 'Demand'], ['visitors', 'Visitors'], ['people', 'People visits'], ['journey', 'Journey'], ['sellers', 'Sellers'], ['ads', 'Ads & money'], ['google', 'Google requests'], ['content', 'Content'], ['reports', 'Reports']];
+const AN_PERIODS = [['today', 'Today'], ['d7', '7 days'], ['d30', '30 days'], ['month', 'This month'], ['d90', '90 days'], ['year', 'This year'], ['y', '12 months']];
+const AN_SPLITS = ['city', 'region', 'country', 'app', 'device', 'lang', 'source', 'visitor', 'start'];
+const num = n => Number(n || 0).toLocaleString('en-IN');
+const anSeasons = () => Array.isArray(D.settings.seasons) ? D.settings.seasons : [];
+const shortDay = iso => new Date(Date.parse(iso)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+const monthName = iso => new Date(Date.parse(iso)).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+function anRange() {
+  const t = todayIST(), k = A.anPeriod || 'd30';
+  if (k.startsWith('season:')) { const s = anSeasons()[+k.slice(7)]; if (s) return [s.start, s.end < t ? s.end : t]; }
+  if (k === 'today') return [t, t];
+  if (k === 'month') return [t.slice(0, 8) + '01', t];
+  if (k === 'y') return [addDays(t, -364), t];
+  if (k === 'year') return [t.slice(0, 4) + '-01-01', t];
+  return [addDays(t, -({ d7: 6, d30: 29, d90: 89 }[k] ?? 29)), t];
+}
+function anEnsure() { const [f, t] = anRange(); if (D.an?.key !== f + t && D.an?.loading !== f + t) anLoad(); }
+async function anLoad() {
+  const [from, to] = anRange(), key = from + to, t = todayIST();
+  D.an = { ...(D.an || {}), loading: key };
+  const r = (fn, args) => sb.rpc(fn, args).then(x => { if (x.error) throw x.error; return x.data || []; });
+  try {
+    const p = { p_from: from, p_to: to };
+    const [days, hours, searches, months, listings, l30, ads, specials, top, gdays, gmonths, ...sp] = await Promise.all([
+      r('admin_visit_days', { p_from: addDays(t, -800), p_to: t }), r('admin_visit_hours', p), r('admin_searches', p),
+      r('admin_search_months', { p_from: addMonths(t.slice(0, 8) + '01', -12), p_to: t }), r('admin_listing_totals', p),
+      r('admin_listing_totals', { p_from: addDays(t, -29), p_to: t }), r('admin_ad_totals', p), r('admin_special_totals', p),
+      r('top_places', { p_days: Math.min(366, Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1) }).catch(() => []),
+      // Google requests (migration 0055): null until it is applied, so the other numbers still load; the Google tab says so
+      r('admin_google_use_days', { p_from: addDays(t, -29), p_to: t }).catch(() => null),
+      r('admin_google_use_months', { p_from: addMonths(t.slice(0, 8) + '01', -11), p_to: t }).catch(() => null),
+      ...AN_SPLITS.map(m => r('admin_visit_split', { ...p, p_measure: m })),
+    ]);
+    D.an = { key, from, to, days, hours, searches, months, listings, l30, ads, specials, top, gdays, gmonths, split: Object.fromEntries(AN_SPLITS.map((m, i) => [m, sp[i]])) };
+  } catch (e) { console.error(e); D.an = { key, failed: e.message || String(e) }; }
+  if (A.tab === 'analytics') draw();
+}
+// bars: horizontal for splits, vertical for time (plain CSS, no chart library)
+function hbars(rows, label = x => x.value, val = x => +x.visits, max = 10) {
+  const top = rows.slice(0, max), m = Math.max(1, ...top.map(val));
+  return top.length ? `<div class="hbars">${top.map(x => `<span>${esc(label(x))}</span><span class="t"><i style="width:${(val(x) / m * 100).toFixed(1)}%"></i></span><span class="n">${num(val(x))}</span>`).join('')}</div>` : '<p class="fine">No numbers yet.</p>';
+}
+function vbars(items, every = 1) {
+  const m = Math.max(1, ...items.map(x => Math.max(+x.v || 0, +x.ly || 0)));
+  return `<div class="vbars">${items.map(x => `<div class="pair" title="${esc(x.title || '')}">${x.ly != null ? `<div class="b ly" style="height:${(+x.ly / m * 100).toFixed(1)}%"></div>` : ''}<div class="b ${x.cls || ''}" style="height:${((+x.v || 0) / m * 100).toFixed(1)}%"></div></div>`).join('')}</div>
+    <div class="vlabels">${items.map((x, i) => `<span>${i % every === 0 ? esc(x.label || '') : ''}</span>`).join('')}</div>`;
+}
+const card = (title, body, wide) => `<div class="card"${wide ? ' style="grid-column:1/-1"' : ''}><h3>${title}</h3>${body}</div>`;
+const inSeason = day => anSeasons().find(s => s.start <= day && day <= s.end);
+const daysBetween = (a, b) => { const out = []; for (let d = a; d <= b && out.length < 800; d = addDays(d, 1)) out.push(d); return out; };
+const sumBy = (rows, f) => rows.reduce((s, x) => s + (+f(x) || 0), 0);
+function anDayMap() { const m = {}; (D.an.days || []).forEach(x => { if (+x.hour === -1) m[x.day] = x; }); return m; }
+function monthTotals() { // visits per month from daily rows (and whole-month rows for older months)
+  const m = {}; (D.an.days || []).forEach(x => { const k = x.day.slice(0, 7); m[k] = (m[k] || 0) + +x.visits; }); return m;
+}
+function searchAgg(rows, key) { const m = {}; rows.forEach(x => { const k = key(x); m[k] = (m[k] || 0) + +x.n; }); return Object.entries(m).map(([value, n]) => ({ value, n })).sort((a, b) => b.n - a.n); }
+const SRC_NAME = { google: 'Google', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', other: 'Other websites', direct: 'Typed or saved (direct)' };
+const SPLIT_NAME = { app: { app: 'Android app', web: 'Website' }, device: { phone: 'Phone', computer: 'Computer' }, lang: { en: 'English', mr: 'Marathi' }, visitor: { new: 'New', returning: 'Came before' }, source: SRC_NAME };
+const splitLabel = m => x => SPLIT_NAME[m]?.[x.value] || x.value;
+function analyticsHTML() {
+  const sub = A.anSub || 'overview', a = D.an || {}, [from, to] = anRange();
+  const per = A.anPeriod || 'd30', seasons = anSeasons();
+  const head = `<div class="subtabs">${AN_TABS.map(([k, l]) => `<button data-ansub="${k}" aria-pressed="${sub === k}">${l}</button>`).join('')}</div>
+    ${sub === 'google' || sub === 'people' ? '' : `<div class="period">${AN_PERIODS.map(([k, l]) => `<button data-anper="${k}" aria-pressed="${per === k}">${l}</button>`).join('')}
+      ${seasons.length ? `<select class="inp" id="an-season" style="min-width:0"><option value="">A season…</option>${seasons.map((s, i) => `<option value="${i}" ${per === 'season:' + i ? 'selected' : ''}>${esc(s.name)} (${fmtDate(s.start)} – ${fmtDate(s.end)})</option>`).join('')}</select>` : ''}
+      <span class="fine">${fmtDate(from)}${from !== to ? ' – ' + fmtDate(to) : ''} · counts only · cities are approximate</span></div>`}`; // the Google tab always shows today, this month, 30 days and 12 months: no period to pick
+  if (sub === 'people') return head + anPeople(); // its own numbers (loaded with the Users list), no period
+  if (a.key !== from + to) return head + '<p class="fine">Loading the numbers…</p>';
+  if (a.failed) return head + `<div class="later"><b>The numbers are not switched on yet.</b><br>They start once the database steps 0027-0031 are applied and the visit key is set (tools/make_hit_key.sh). <small>(${esc(a.failed)})</small></div>`;
+  return head + ({ overview: anOverview, time: anTime, demand: anDemand, visitors: anVisitors, journey: anJourney, sellers: anSellers, ads: anAds, google: anGoogle, content: anContent, reports: anReports }[sub] || anOverview)();
+}
+function anTotals() {
+  const a = D.an, dm = anDayMap(), ds = daysBetween(a.from, a.to);
+  return { visits: sumBy(ds, d => dm[d]?.visits), people: sumBy(ds, d => dm[d]?.people), searches: sumBy(a.searches, x => x.n),
+    none: sumBy(a.searches.filter(x => x.results === '0'), x => x.n), views: sumBy(a.listings, x => x.views), taps: sumBy(a.listings, x => x.taps) };
+}
+function anOverview() {
+  const a = D.an, tt = anTotals();
+  const tiles = [[tt.visits, 'visits'], [tt.people, 'people (counted once a day)'], [tt.searches, 'searches'], [tt.none, 'searches with no result'], [tt.views, 'listing pages opened'], [tt.taps, 'call, WhatsApp and email taps']];
+  return `<div class="big3" style="margin-bottom:16px">${tiles.map(([n, l]) => `<div class="stat"><b>${num(n)}</b>${l}</div>`).join('')}</div>
+    <div class="grid2">${card('Where visitors are (approximate city)', hbars(a.split.city))}${card('Where they came from', hbars(a.split.source, splitLabel('source')))}
+      ${card('App or website', hbars(a.split.app, splitLabel('app')))}${card('Top searches', hbars(searchAgg(a.searches, x => x.words), x => x.value, x => x.n))}
+      ${card('Outside tools (not counted here)', `<p class="fine">Exact Google numbers and money live in these:</p><div style="display:flex;flex-wrap:wrap;gap:8px 16px">
+        <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a>
+        <a href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a><a href="https://adsense.google.com/" target="_blank" rel="noopener">AdSense</a>
+        <a href="https://dashboard.razorpay.com/" target="_blank" rel="noopener">Razorpay</a></div>`, true)}</div>`;
+}
+function anTime() {
+  const a = D.an, dm = anDayMap(), ds = daysBetween(a.from, a.to), mt = monthTotals(), t = todayIST();
+  const dayItems = ds.map(d => { const s = inSeason(d), wd = new Date(Date.parse(d)).getUTCDay();
+    return { v: +(dm[d]?.visits || 0), label: shortDay(d), cls: s ? 'season' : (wd === 0 || wd === 6) ? 'weekend' : '', title: `${fmtDate(d)}: ${num(dm[d]?.visits)} visits${s ? ' · ' + s.name : ''}` }; });
+  const months = Array.from({ length: 12 }, (_, i) => addMonths(t.slice(0, 8) + '01', i - 11));
+  const monthItems = months.map(m => { const k = m.slice(0, 7), ly = addMonths(m, -12).slice(0, 7); return { v: mt[k] || 0, ly: mt[ly] || 0, label: monthName(m), title: `${monthName(m)}: ${num(mt[k])} visits · a year before: ${num(mt[ly])}` }; });
+  const wk = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0];
+  ds.forEach(d => { const w = new Date(Date.parse(d)).getUTCDay(); wk[w] += +(dm[d]?.visits || 0); wn[w]++; });
+  const wdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((l, i) => ({ v: wn[i] ? Math.round(wk[i] / wn[i]) : 0, label: l, cls: i === 0 || i === 6 ? 'weekend' : '', title: `${l}: ${wn[i] ? Math.round(wk[i] / wn[i]) : 0} visits on average` }));
+  const hrs = Array.from({ length: 24 }, (_, h) => { const x = a.hours.find(y => +y.hour === h); return { v: +(x?.visits || 0), label: String(h), title: `${h}:00 to ${h}:59 India time: ${num(x?.visits)} visits` }; });
+  const seasonRows = anSeasons().map((s, i) => {
+    const now = sumBy(daysBetween(s.start, s.end < t ? s.end : t), d => dm[d]?.visits);
+    return `<tr><td><b>${esc(s.name)}</b>${s.double ? ' <span class="tag warn">ad prices double</span>' : ''}</td><td>${fmtDate(s.start)} – ${fmtDate(s.end)}</td><td>${s.start > t ? '<small>not yet</small>' : num(now)}</td><td>${num(sumBy(daysBetween(addMonths(s.start, -12), addMonths(s.end, -12)), d => dm[d]?.visits))}</td>
+      <td><div class="acts"><button class="btn" data-anper="season:${i}">Show</button><button class="btn danger" data-act="season-del" data-i="${i}">Delete</button></div></td></tr>`; }).join('');
+  return `<div class="grid2">${card('Visits per day', vbars(dayItems, Math.ceil(dayItems.length / 10)) + `<div class="legend"><span><i style="background:var(--teal)"></i>weekday</span><span><i style="background:var(--teal);opacity:.75"></i>weekend</span><span><i style="background:var(--lat)"></i>in a season</span></div>`, true)}
+    ${card('Visits per month, against the same month a year before', vbars(monthItems) + '<div class="legend"><span><i style="background:var(--teal)"></i>this year</span><span><i style="background:#A9B6B8"></i>a year before</span></div>', true)}
+    ${card('Weekdays and weekends (average visits a day)', vbars(wdays))}${card('Busiest hours (India time)', vbars(hrs, 3))}
+    ${card('Seasons and festivals', `<p class="fine">Your list of seasons. Ganpati and Diwali move every year: add their dates yourself. “Ad prices double” is used for ad prices once ad booking starts.</p>
+      ${seasonRows ? `<table><thead><tr><th>Season</th><th>Dates</th><th>Visits</th><th>Same days a year before</th><th></th></tr></thead><tbody>${seasonRows}</tbody></table>` : '<p class="fine">No seasons yet.</p>'}
+      <div class="tools" style="margin-top:10px"><input class="inp" id="se-name" placeholder="Name, e.g. Ganpati 2027" style="min-width:200px"><input class="inp" type="date" id="se-start" style="min-width:0"><input class="inp" type="date" id="se-end" style="min-width:0">
+        <label class="fine"><input type="checkbox" id="se-double"> ad prices double</label><button class="btn teal" data-act="season-add">Add season</button>
+        ${anSeasons().length ? '' : '<button class="btn" data-act="seasons-usual">Add the usual seasons</button>'}</div>`, true)}</div>`;
+}
+function anDemand() {
+  const a = D.an, s = a.searches, plc = x => [stName(x.station) || 'Any place', D.cats[x.cat] || ''].filter(Boolean).join(' · ');
+  const table = rows => rows.length ? `<table><thead><tr><th>Searched for</th><th>Place · type</th><th>Times</th></tr></thead><tbody>${rows.slice(0, 40).map(x => `<tr><td>${esc(x.words)}</td><td>${esc(plc(x))}</td><td>${num(x.n)}</td></tr>`).join('')}</tbody></table>` : '<p class="fine">None in this period.</p>';
+  const mItems = (a.months || []).map(x => ({ v: +x.n, label: monthName(x.month), title: `${monthName(x.month)}: ${num(x.n)} searches, ${num(x.no_result)} with no result` }));
+  return `<div class="grid2">${card('Searches per month', mItems.length ? vbars(mItems) : '<p class="fine">No numbers yet.</p>', true)}
+    ${card('Searches with no result: sellers to look for', table(s.filter(x => x.results === '0')))}${card('Searches with only 1 or 2 results', table(s.filter(x => x.results === '1-2')))}
+    ${card('No-result searches by place', hbars(searchAgg(s.filter(x => x.results === '0'), x => stName(x.station) || 'Any place'), x => x.value, x => x.n))}
+    ${card('Top searches', hbars(searchAgg(s, x => x.words), x => x.value, x => x.n, 15))}</div>`;
+}
+// Logged-in people (migration 0058, owner 27 Nov 2026): last login, last seen and visits today / this month / this
+// year. A visit = opening the site or app, or coming back to it; visits under 30 minutes apart count once. Counted
+// from 27 Nov 2026. Most visits first.
+function anPeople() {
+  const rows = D.users.map(u => ({ u, a: D.act?.[u.id] || {} }))
+    .sort((x, y) => (y.a.opens_month || 0) - (x.a.opens_month || 0) || String(y.a.last_seen || '').localeCompare(String(x.a.last_seen || '')));
+  const total = k => rows.reduce((s, x) => s + (x.a[k] || 0), 0), who = k => rows.filter(x => x.a[k] > 0).length;
+  const tiles = [[who('opens_today'), 'people came today'], [total('opens_today'), 'visits today'], [who('opens_month'), 'people came this month'], [total('opens_month'), 'visits this month']];
+  return `<div class="big3" style="margin-bottom:16px">${tiles.map(([n, l]) => `<div class="stat"><b>${num(n)}</b>${l}</div>`).join('')}</div>
+    <p class="fine">Logged-in people only. A visit = opening the website or app, or coming back to it (visits less than 30 minutes apart count once). Counted from 27 Nov 2026.</p>
+    <div class="panel"><table><thead><tr><th>Name</th><th>Last login</th><th>Last seen</th><th>Today</th><th>This month</th><th>This year</th></tr></thead><tbody>
+      ${rows.map(({ u, a }) => `<tr><td><b>${esc(u.full_name)}</b><br><small>@${esc(u.username)}</small></td><td>${fmtDate(a.last_login) || '<small>never</small>'}</td>
+        <td>${fmtSeen(a.last_seen) || '<small>not yet</small>'}</td><td>${num(a.opens_today)}</td><td>${num(a.opens_month)}</td><td>${num(a.opens_year)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function anVisitors() {
+  const sp = D.an.split, c = (t, m, max) => card(t, hbars(sp[m], splitLabel(m), x => +x.visits, max));
+  return `<div class="grid2">${c('New or came before', 'visitor')}${c('Phone or computer', 'device')}${c('App or website', 'app')}${c('Marathi or English', 'lang')}
+    ${c('Where they came from', 'source')}${c('Cities (approximate; pick a season above to see that season)', 'city', 15)}${c('States', 'region')}${c('Countries', 'country')}
+    ${card('First screen of the visit', hbars(sp.start, x => x.value, x => +x.visits))}</div>`;
+}
+function anJourney() {
+  const tt = anTotals(), step = (n, l, prev) => `<div class="stat"><b>${num(n)}</b>${l}${prev != null ? `<br><small>${prev ? Math.round(n / prev * 100) : 0}% of the step before</small>` : ''}</div>`;
+  return `<div class="big3" style="margin-bottom:12px">${step(tt.searches, 'searches')}${step(tt.views, 'listing pages opened', tt.searches)}${step(tt.taps, 'call, WhatsApp or email taps', tt.views)}</div>
+    <p class="fine">Totals only: nobody's path through the site is followed. The step with the biggest drop is where people leave. Steps per business type and month come later (phase 2).</p>`;
+}
+function anSellers() {
+  const a = D.an, live = D.biz.filter(b => b.status === 'live'), seen30 = new Map((a.l30 || []).map(x => [x.business_id, +x.views]));
+  const noPhoto = live.filter(b => !(b.photos || []).length), quiet = live.filter(b => !seen30.get(b.id));
+  const topL = (a.listings || []).slice().sort((x, y) => y.views - x.views).slice(0, 15);
+  const rows = l => l.length ? `<table><thead><tr><th>Listing</th><th>Place</th><th>Owner</th><th>Listed</th></tr></thead><tbody>${l.slice(0, 60).map(b => `<tr><td><b>${esc(b.name)}</b></td><td>${esc(place(b.gaon, b.station_key))}</td><td>${userCell(b.owner_id)}<br>${telLink(phoneOf(b.owner_id))}</td><td>${fmtDate(b.created_at)}</td></tr>`).join('')}</tbody></table>` : '<p class="fine">None.</p>';
+  return `<div class="grid2">${card(`Live listings with no photos (${noPhoto.length})`, rows(noPhoto))}${card(`Live listings with no visits in the last 30 days (${quiet.length})`, rows(quiet))}
+    ${card('Most opened listings in this period', topL.length ? `<table><thead><tr><th>Listing</th><th>Opened</th><th>People</th><th>Taps</th></tr></thead><tbody>${topL.map(x => { const b = bizById(x.business_id); return `<tr><td>${esc(b?.name || 'Deleted')}</td><td>${num(x.views)}</td><td>${num(x.people)}</td><td>${num(x.taps)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="fine">No numbers yet.</p>', true)}</div>`;
+}
+function anAds() {
+  const a = D.an, ads = (a.ads || []).map(x => ({ ...x, ad: D.ads.find(y => y.id === x.ad_id) })).filter(x => x.ad).sort((x, y) => y.views - x.views);
+  const byType = searchAgg(ads.map(x => ({ k: AD_NAME[x.ad.ad_type] || x.ad.ad_type, n: x.views })), x => x.k);
+  const sp = (a.specials || []).map(x => ({ ...x, s: (D.specials || []).find(y => y.id === x.special_id) })).filter(x => x.s);
+  return `<div class="grid2">${card('Seller ad views by type', hbars(byType, x => x.value, x => x.n))}
+    ${card('Season boxes', sp.length ? `<table><thead><tr><th>Box</th><th>Seen</th><th>People</th><th>Taps</th></tr></thead><tbody>${sp.map(x => `<tr><td>${esc(x.s.title_en)}</td><td>${num(x.views)}</td><td>${num(x.people)}</td><td>${num(x.clicks)}</td></tr>`).join('')}</tbody></table>` : '<p class="fine">No season box was seen in this period.</p>')}
+    ${card('Each seller ad', ads.length ? `<table><thead><tr><th>Ad</th><th>Area</th><th>Views</th><th>People</th><th>Clicks</th><th>Click rate</th></tr></thead><tbody>${ads.map(x => { const b = bizById(x.ad.business_id); return `<tr><td><b>${AD_NAME[x.ad.ad_type]}</b><br><small>${esc(b?.name || '')}</small></td><td>${AREA_NAME[x.ad.area]}</td><td>${num(x.views)}</td><td>${num(x.people)}</td><td>${num(x.clicks)}</td><td>${x.views ? (x.clicks / x.views * 100).toFixed(1) + '%' : '–'}</td></tr>`; }).join('')}</tbody></table>` : '<p class="fine">No seller ads ran in this period. Seller ads open when the free period ends.</p>', true)}
+    ${card('Money', '<div class="later">Income by month (plans and ads), renewals and sellers lost come after paid plans start (payments plan).</div>', true)}</div>`;
+}
+// Google requests (migration 0055): the website adds 1 for every Google box it builds, a list or a place opened. Always
+// today, this month, the last 30 days and the last 12 months. Our count; Google's own console is the one that bills.
+const GOOGLE_FREE = 70000; // Google's free requests a month (Places UI Kit)
+function anGoogle() {
+  const a = D.an, t = todayIST(), m0 = t.slice(0, 8) + '01';
+  if (!a.gdays || !a.gmonths) return '<div class="later"><b>The Google count is not switched on yet.</b><br>It starts once the database step 0055 is applied (supabase/migrations/0055_google_use.sql). Then press Refresh.</div>';
+  const row = (rows, key, k) => { const x = rows.find(y => y[key] === k) || {}; return { list: +x.list_n || 0, details: +x.details_n || 0, total: +x.total || 0 }; };
+  const tiles = r => `<div class="big3">${[[r.list, 'lists'], [r.details, 'places opened'], [r.total, 'requests in all']].map(([n, l]) => `<div class="stat"><b>${num(n)}</b>${l}</div>`).join('')}</div>`;
+  const table = (first, rows) => `<table><thead><tr><th>${first}</th><th>Lists</th><th>Places opened</th><th>Total</th></tr></thead><tbody>${rows.map(([l, r]) => `<tr><td>${l}</td><td>${num(r.list)}</td><td>${num(r.details)}</td><td><b>${num(r.total)}</b></td></tr>`).join('')}</tbody></table>`;
+  const today = row(a.gdays, 'day', t), month = row(a.gmonths, 'month', m0), pct = month.total / GOOGLE_FREE * 100;
+  const days = daysBetween(addDays(t, -29), t).reverse().map(d => [fmtDate(d), row(a.gdays, 'day', d)]);
+  const months = Array.from({ length: 12 }, (_, i) => addMonths(m0, -i)).map(m => [monthName(m), row(a.gmonths, 'month', m)]);
+  return `<div class="grid2">${card('Today', tiles(today))}
+    ${card('This month', tiles(month) + `<div class="hbars" style="margin-top:10px"><span>Free part used</span><span class="t"><i style="width:${Math.min(100, pct).toFixed(1)}%${pct >= 80 ? ';background:var(--lat)' : ''}"></i></span><span class="n">${num(month.total)} of ${num(GOOGLE_FREE)} (${pct.toFixed(pct < 10 ? 1 : 0)}%)</span></div>`)}
+    ${card('Last 30 days', table('Day', days), true)}${card('Last 12 months', table('Month', months), true)}</div>
+    <p class="fine" style="margin-top:12px">Each Google box is one request. Google gives 70,000 a month free. Google's own count (Google Cloud console, APIs and services, Places UI Kit, Metrics) is the one that bills.</p>`;
+}
+function anContent() {
+  const a = D.an, inP = x => x.slice(0, 10) >= a.from && x.slice(0, 10) <= a.to;
+  const bites = (D.bites || []).filter(b => inP(b.created_at)), spots = (D.spots || []).filter(s => inP(s.created_at)), news = D.news.filter(n => inP(n.created_at));
+  const pretty = s => s.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return `<div class="big3" style="margin-bottom:16px">${[[bites.length, 'Katta posts and jobs'], [sumBy(bites, b => b.likes), 'likes on them'], [sumBy(bites, b => b.comments), 'replies'], [spots.length, 'places added by people'], [news.length, 'news posts']].map(([n, l]) => `<div class="stat"><b>${num(n)}</b>${l}</div>`).join('')}</div>
+    <div class="grid2">${card('Most visited place pages', hbars(a.top || [], x => pretty(x.slug), x => +x.visits, 15))}
+    ${card('Which pages bring Google visitors', '<p class="fine">Exact and free in <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a> → Performance → Pages.</p>')}</div>`;
+}
+function anReports() {
+  return `<div class="grid2">${card('Download these numbers', `<p class="fine">Visits per day, the splits and the searches of the period chosen above, as one Excel (CSV) file.</p><button class="btn teal" data-act="an-csv">Download as Excel (CSV)</button>`)}
+    ${card('Coming later (phase 2)', '<div class="later">A one-page monthly report saved into the Records folder, alerts when visits drop or jump in a place, and a “Your month in numbers” share for each seller.</div>')}</div>`;
+}
+function anCsv() {
+  const a = D.an, dm = anDayMap(), rows = [['Maharashtra Connect numbers', `${a.from} to ${a.to}`], [], ['Day', 'Visits', 'People (once a day)']];
+  daysBetween(a.from, a.to).forEach(d => rows.push([d, dm[d]?.visits || 0, dm[d]?.people || 0]));
+  AN_SPLITS.forEach(m => { rows.push([], [m, 'Visits', 'People']); a.split[m].forEach(x => rows.push([splitLabel(m)(x), x.visits, x.people])); });
+  rows.push([], ['Searched for', 'Station', 'Type', 'Results', 'Times']); a.searches.forEach(x => rows.push([x.words, stName(x.station), D.cats[x.cat] || '', x.results, x.n]));
+  csv(rows, 'maharashtra-connect-numbers');
+}
+async function saveSeasons(list, what) {
+  must(await sb.from('site_settings').upsert({ key: 'seasons', value: list, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+  recordChange('Seasons: ' + what, ''); D.an = {}; await loadAll();
+}
+function usualSeasons() { // fixed-date seasons for the coming months; festivals that move are added by the owner
+  const y = +todayIST().slice(0, 4), m = +todayIST().slice(5, 7), goa = m >= 4 ? y : y - 1, next = m >= 7 ? y + 1 : y;
+  return [{ name: `Goa and beach season ${goa}-${String(goa + 1).slice(2)}`, start: `${goa}-10-01`, end: `${goa + 1}-03-31`, double: false },
+    { name: `Christmas and New Year ${goa}`, start: `${goa}-12-20`, end: `${goa + 1}-01-05`, double: true },
+    { name: `Mango season ${next}`, start: `${next}-04-01`, end: `${next}-06-15`, double: true },
+    { name: `Monsoon ${next}`, start: `${next}-06-16`, end: `${next}-09-30`, double: false }];
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-ansub]'), p = e.target.closest('[data-anper]');
+  if (s) { A.anSub = s.dataset.ansub; draw(); return; }
+  if (p) { A.anPeriod = p.dataset.anper; draw(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'an-season' && e.target.value !== '') { A.anPeriod = 'season:' + e.target.value; draw(); } });
+
+/* ================= copies on this computer ================= */
+// admin.exe gives this page a secret token; with it the page saves every change (Records/admin-changes.csv) and
+// a copy of all the data it loaded (Records/Data copies/) next to admin.exe, besides saving them in Supabase.
+const LOCAL_TOKEN = '__ADMIN_TOKEN__';
+function toB64(s) {
+  const u = new TextEncoder().encode(s); let bin = '';
+  for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function saveLocal(kind, text) {
+  if (LOCAL_TOKEN.startsWith('__')) return; // admin.html opened without admin.exe
+  try {
+    const r = await fetch('/record?kind=' + kind, { method: 'POST', headers: { 'X-Admin-Token': LOCAL_TOKEN }, body: toB64(text) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  } catch (e) { console.error(e); toast('Saved online, but the copy in the Records folder failed: ' + (e.message || e)); }
+}
+const csvCell = v => { v = String(v ?? ''); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function recordChange(change, details) {
+  return saveLocal('change', [new Date().toLocaleString('en-IN'), A.session?.user?.email || '', change, details].map(csvCell).join(',') + '\r\n');
+}
+// What a button changed, in words: its label, plus the row it is in (names, phone, dates) without the other buttons.
+function describeRow(btn) {
+  const tr = btn?.closest('tr'); if (!tr) return '';
+  const vals = [...tr.querySelectorAll('input, select')].map(x => x.value).filter(Boolean);
+  const c = tr.cloneNode(true); c.querySelectorAll('button, input, select').forEach(x => x.remove());
+  return (c.innerText.replace(/\s+/g, ' ').trim() + (vals.length ? ' | ' + vals.join(' ') : '')).slice(0, 400);
+}
+
+/* ================= actions ================= */
+async function run(btn, label, fn) {
+  const old = btn?.innerHTML, what = btn ? btn.textContent.trim() : label, where = describeRow(btn);
+  if (btn) { btn.disabled = true; btn.textContent = label; }
+  try { await fn(); recordChange(what, where); } catch (e) { console.error(e); toast('Did not work: ' + (e.message || e)); }
+  if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = old; }
+}
+const must = r => { if (r.error) throw r.error; return r; };
+async function act(el) {
+  const d = el.dataset, id = d.id;
+  switch (d.act) {
+    case 'google':
+      await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account', login_hint: ADMIN_EMAIL } } });
+      return;
+    case 'logout': await sb.auth.signOut({ scope: 'local' }); return;
+    case 'refresh': await loadAll(); toast('Up to date.'); return;
+    case 'del-approve': {
+      const r = D.dels.find(x => x.id === id), u = userById(r?.user_id), n = bizCount(r?.user_id);
+      if (!confirm(`Delete @${u?.username || '?'} for ever?\n\nThis removes their profile${n ? `, ${n} business listing${n > 1 ? 's' : ''}` : ''}, photos, news, enquiries, ratings and ads. It cannot be undone.`)) return;
+      return run(el, 'Deleting…', async () => {
+        const { data, error } = await sb.functions.invoke('admin-delete-user', { body: { request_id: id } });
+        if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg; } catch (_) {} throw new Error(msg); }
+        if (data?.username && !LOCAL_TOKEN.startsWith('__')) // their saved Bites on this laptop go too
+          await fetch(`/record?kind=forget&user=${encodeURIComponent(data.username)}`, { method: 'POST', headers: { 'X-Admin-Token': LOCAL_TOKEN }, body: '' }).catch(() => {});
+        toast(`Account deleted${data?.photos_removed ? `, with ${data.photos_removed} photos and videos` : ''}.`); await loadAll();
+      });
+    }
+    case 'pay-mark': case 'pay-gift': case 'pay-discount': {
+      const uid = d.pick ? $('#pay-who')?.value : id, u = userById(uid);
+      if (!uid) { toast('Choose a person first.'); return; }
+      const who = `${u?.full_name || '?'} (@${u?.username || '?'})`;
+      if (d.act === 'pay-mark') {
+        const amt = prompt(`Cash or UPI received from ${who}.\n\nAmount in rupees (what they paid you):`, ''); if (amt === null) return;
+        const rs = parseInt(String(amt).replace(/\D/g, ''), 10); if (!(rs >= 0)) { toast('Write the amount in rupees.'); return; }
+        const how = (prompt('Paid by "cash" or "upi"?', 'upi') || '').trim().toLowerCase(); if (!['cash', 'upi'].includes(how)) { toast('Write cash or upi.'); return; }
+        const note = prompt('A note for the records (optional):', '') || null;
+        return run(el, 'Saving…', async () => { const r = await sb.rpc('admin_mark_paid', { p_user: uid, p_amount: rs * 100, p_method: how, p_note: note }); if (r.error) throw r.error; toast(`Marked paid for ${who}.`); await loadAll(); });
+      }
+      if (d.act === 'pay-gift') {
+        const m = parseInt(prompt(`Free time for ${who}: how many months? (1 to 36)\nEvery date of theirs moves on by this, without charging.`, '3') || '', 10); if (!(m >= 1 && m <= 36)) return;
+        const note = prompt('Why (for the records, optional):', '') || null;
+        return run(el, 'Saving…', async () => { const r = await sb.rpc('admin_grant', { p_user: uid, p_months: m, p_note: note || `${m} months free` }); if (r.error) throw r.error; toast(`${who} got ${m} months free.`); await loadAll(); });
+      }
+      const pct = prompt(`Discount for ${who}: percent off (1 to 100). Leave empty to remove a discount.`, '50'); if (pct === null) return;
+      const n = pct.trim() === '' ? null : parseInt(pct, 10); if (n !== null && !(n >= 1 && n <= 100)) { toast('Write 1 to 100.'); return; }
+      const until = n === null ? null : prompt('Until which date? (YYYY-MM-DD)', addDays(todayIST(), 90)); if (n !== null && !/^\d{4}-\d{2}-\d{2}$/.test(until || '')) { toast('Write the date as YYYY-MM-DD.'); return; }
+      return run(el, 'Saving…', async () => { const r = await sb.rpc('admin_set_discount', { p_user: uid, p_pct: n, p_until: until }); if (r.error) throw r.error; toast(n ? `${who}: ${n}% off until ${fmtDate(until)}.` : `${who}: no discount.`); await loadAll(); });
+    }
+    case 'pay-gift-all': {
+      const m = parseInt(prompt('Free time for EVERY seller and paying buyer: how many months? (1 to 36)', '3') || '', 10); if (!(m >= 1 && m <= 36)) return;
+      if (!confirm(`Give ${m} month${m > 1 ? 's' : ''} free to everyone who pays? Each gets it as a ₹0 payment in their records.`)) return;
+      return run(el, 'Saving…', async () => { const r = await sb.rpc('admin_grant_all', { p_months: m, p_note: `${m} months free for everyone` }); if (r.error) throw r.error; toast(`${r.data} people got ${m} months free.`); await loadAll(); });
+    }
+    case 'pay-endcover': {
+      const x = (D.payments || []).find(y => y.id === id);
+      if (!confirm(`End what this refunded payment covered (${coverText(x?.covers)})? Those dates go back to today; the person then has 15 days to pay again.`)) return;
+      return run(el, 'Saving…', async () => { const r = await sb.rpc('admin_end_cover', { p_payment: id }); if (r.error) throw r.error; toast('Cover ended.'); await loadAll(); });
+    }
+    case 'ldel-approve': case 'ldel-reject': {
+      const r = (D.ldels || []).find(x => x.id === id), yes = d.act === 'ldel-approve';
+      if (!confirm(yes ? `Delete the listing “${r?.business_name}” for ever?\n\nIts items, photos, news, chats and numbers go too. The owner's account and other listings stay. It cannot be undone.`
+        : `Reject? “${r?.business_name}” stays as it is.`)) return;
+      return run(el, yes ? 'Deleting…' : 'Saving…', async () => {
+        const { data, error } = await sb.rpc('admin_decide_listing_delete', { p_request: id, p_approve: yes }); if (error) throw error;
+        const paths = (data || []).map(u => String(u).split('/storage/v1/object/public/media/')[1]).filter(Boolean);
+        if (paths.length) { const { error: e2 } = await sb.storage.from('media').remove(paths); if (e2) console.warn(e2); }
+        toast(yes ? `Listing deleted${paths.length ? `, with ${paths.length} photo${paths.length > 1 ? 's' : ''}` : ''}.` : 'Request rejected. The listing stays.'); await loadAll();
+      });
+    }
+    case 'limit': {
+      const u = userById(id), cur = limitOf(id), def = defaultLimit();
+      const v = prompt(`How many listings may @${u?.username || '?'} have?\n\nNow: ${cur}. Everyone else: ${def}.\nLeave it empty to go back to ${def}.`, String(cur));
+      if (v === null) return;
+      const n = v.trim() === '' ? def : parseInt(v.trim(), 10);
+      if (!(n >= 1 && n <= 200)) { toast('Write a number from 1 to 200.'); return; }
+      return run(el, 'Saving…', async () => {
+        must(n === def ? await sb.from('seller_limits').delete().eq('user_id', id)
+          : await sb.from('seller_limits').upsert({ user_id: id, max_listings: n, note: 'set in admin.exe', updated_at: new Date().toISOString() }, { onConflict: 'user_id' }));
+        toast(`@${u?.username || '?'} can have ${n} listings now.`); await loadAll();
+      });
+    }
+    case 'del-reject':
+      if (!confirm('Reject this deletion request? The account stays as it is.')) return;
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('deletion_requests').update({ status: 'rejected', decided_at: new Date().toISOString() }).eq('id', id));
+        toast('Request rejected.'); await loadAll();
+      });
+    case 'ad-status': {
+      const a = D.ads.find(x => x.id === id), next = d.status;
+      const start = $(`[data-adstart="${id}"]`)?.value || a.start_date, days = +($(`[data-addays="${id}"]`)?.value || a.days);
+      if (next === 'live' && !confirm(`Make this ad live from ${fmtDate(start)} for ${days} day${days > 1 ? 's' : ''}?`)) return;
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('ad_requests').update({ status: next, start_date: start, days }).eq('id', id));
+        toast({ confirmed: 'Marked as confirmed.', live: 'The ad is live.', ended: 'The ad has ended.', cancelled: 'Ad request cancelled.' }[next]); await loadAll();
+      });
+    }
+    case 'ad-save':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('ad_requests').update({ start_date: $(`[data-adstart="${id}"]`).value, days: +$(`[data-addays="${id}"]`).value }).eq('id', id));
+        toast('Dates saved.'); await loadAll();
+      });
+    case 'biz-status': {
+      const b = bizById(id), hide = d.status === 'hidden';
+      if (hide && !confirm(`Hide “${b.name}”? Buyers will not see it until you show it again.`)) return;
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('businesses').update({ status: d.status }).eq('id', id));
+        if (d.report) must(await sb.from('reports').update({ status: 'resolved' }).eq('id', d.report));
+        toast(hide ? 'Business hidden.' : 'Business is live again.'); await loadAll();
+      });
+    }
+    case 'biz-feature':
+      return run(el, 'Saving…', async () => {
+        const until = +d.days ? new Date(Date.now() + d.days * 864e5).toISOString() : null;
+        must(await sb.from('businesses').update({ featured_until: until }).eq('id', id));
+        toast(until ? `Featured until ${fmtDate(until)}.` : 'No longer featured.'); await loadAll();
+      });
+    case 'news-hide':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('news').update({ hidden: d.hidden === '1' }).eq('id', id));
+        if (d.report) must(await sb.from('reports').update({ status: 'resolved' }).eq('id', d.report));
+        toast(d.hidden === '1' ? 'News hidden.' : 'News shown again.'); await loadAll();
+      });
+    case 'news-del': {
+      const n = D.news.find(x => x.id === id);
+      if (!confirm(`Delete this automatic news for ever?
+
+“${n?.title || ''}”
+
+The same story will not be written again.`)) return;
+      return run(el, 'Deleting…', async () => {
+        must(await sb.from('news').delete().eq('id', id));
+        toast('News deleted.'); await loadAll();
+      });
+    }
+    case 'writer': {
+      const u = userById(id);
+      if (d.on === '0' && !confirm(`Stop ${u?.full_name || 'this person'} from posting news? Their old news stays.`)) return;
+      return run(el, 'Saving…', async () => {
+        must(d.on === '1' ? await sb.from('news_writers').insert({ user_id: id }) : await sb.from('news_writers').delete().eq('user_id', id));
+        toast(d.on === '1' ? `${u?.full_name || 'They'} can post news now (after their next refresh).` : 'No longer a news writer.'); await loadAll();
+      });
+    }
+    case 'msg-user': { // 0057: goes into their Chats from the admin's listing; replies come to the admin account's Chats
+      const u = userById(id);
+      const text = (prompt(`Message to ${u?.full_name || 'this person'} (@${u?.username || '?'}). It goes into their Chats and they can reply:`, '') || '').trim();
+      if (!text) return;
+      if (text.length > 1000) { toast('Too long: keep it under 1000 letters.'); return; }
+      return run(el, 'Sending…', async () => {
+        must(await sb.rpc('admin_message', { p_user: id, p_text: text }));
+        recordChange('Message sent', `@${u?.username || id}: ${text}`);
+        toast('Sent. Their reply comes to Chats on the website or app (admin account).');
+      });
+    }
+    case 'bites-archive':
+      if (!confirm(`Save ${biteDue().length} old Bites to this laptop and then remove them online?`)) return;
+      return run(el, 'Saving…', () => archiveBites(el));
+    case 'bite-hide':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('bites').update({ hidden: d.hidden === '1' }).eq('id', id));
+        if (d.report) must(await sb.from('reports').update({ status: 'resolved' }).eq('id', d.report));
+        // showing it again means the reports were wrong: close them, or the next report hides it at once
+        if (d.hidden !== '1') must(await sb.from('reports').update({ status: 'dismissed' }).eq('target_type', 'bite').eq('target_id', id).eq('status', 'open'));
+        recordChange(d.hidden === '1' ? 'Katta post hidden' : 'Katta post shown again', id);
+        toast(d.hidden === '1' ? 'Post hidden.' : 'Post shown again.'); await loadAll();
+      });
+    case 'bite-del': {
+      const b = (D.bites || []).find(x => x.id === id);
+      if (!confirm(`Delete this ${b?.kind === 'job' ? 'job' : 'post'} by @${b?.author_username || ''} for ever, with its replies?`)) return;
+      return run(el, 'Deleting…', async () => {
+        if (b?.path) await sb.storage.from('bites').remove([b.path]);
+        must(await sb.from('bites').delete().eq('id', id));
+        must(await sb.from('reports').update({ status: 'resolved' }).eq('target_type', 'bite').eq('target_id', id).eq('status', 'open'));
+        recordChange('Katta post deleted', `${id} by @${b?.author_username || ''}: ${(b?.caption || b?.job?.title || '').slice(0, 80)}`);
+        toast('Deleted.'); await loadAll();
+      });
+    }
+    case 'katta-stop':
+      if (!confirm('Stop this person from writing posts, replies and jobs on Katta? Their old posts stay unless you hide them.')) return;
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('katta_stopped').insert({ user_id: id }));
+        recordChange('Stopped from posting on Katta', id);
+        toast('They can no longer post on Katta.'); await loadAll();
+      });
+    case 'katta-unstop':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('katta_stopped').delete().eq('user_id', id));
+        recordChange('Allowed to post on Katta again', id);
+        toast('They can post again.'); await loadAll();
+      });
+    case 'comment-show':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('bite_comments').update({ hidden: false }).eq('id', id));
+        must(await sb.from('reports').update({ status: 'dismissed' }).eq('target_type', 'comment').eq('target_id', id).eq('status', 'open'));
+        recordChange('Katta reply shown again', id);
+        toast('Reply shown again.'); await loadAll();
+      });
+    case 'spot-check':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('spots').update({ checked: true }).eq('id', id));
+        const s = (D.spots || []).find(x => x.id === id);
+        recordChange('Place confirmed (+5 points)', id);
+        toast(`Confirmed. @${s ? s.author_username : 'the maker'} gets 5 points.`); await loadAll();
+      });
+    case 'spot-hide':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('spots').update({ hidden: d.hidden === '1' }).eq('id', id));
+        if (d.report) must(await sb.from('reports').update({ status: 'resolved' }).eq('id', d.report));
+        recordChange(d.hidden === '1' ? 'Place hidden (5 points taken back)' : 'Place shown again (5 points back)', id);
+        toast(d.hidden === '1' ? 'Place hidden. Its 5 points were taken back.' : 'Place shown again.'); await loadAll();
+      });
+    case 'comment-hide':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('bite_comments').update({ hidden: true }).eq('id', id));
+        if (d.report) must(await sb.from('reports').update({ status: 'resolved' }).eq('id', d.report));
+        recordChange('Comment hidden', id);
+        toast('Comment hidden.'); await loadAll();
+      });
+    case 'report-status':
+      return run(el, 'Saving…', async () => {
+        must(await sb.from('reports').update({ status: d.status }).eq('id', id));
+        toast('Report closed.'); await loadAll();
+      });
+    case 'fp-save': return saveFreePeriod(el, $('#fp-date').value);
+    case 'fp-add': { const ps = paidStartOf(); return saveFreePeriod(el, addMonths(ps && ps > todayIST() ? ps : todayIST(), +d.n)); }
+    case 'fp-clear': return saveFreePeriod(el, '');
+    case 'sp-save': return spSave(el);
+    case 'sp-new': A.sp = { draft: spBlank(), find: '' }; draw(); return;
+    case 'sp-edit': { const x = (D.specials || []).find(y => y.id === id); A.sp = { draft: { ...spBlank(), ...x, title_mr: x.title_mr || '', line_en: x.line_en || '', line_mr: x.line_mr || '', target_station: x.target_station || '', target_district: x.target_district || '' }, find: '' }; draw(); window.scrollTo(0, 0); return; }
+    case 'sp-del': {
+      const x = (D.specials || []).find(y => y.id === id);
+      if (!confirm(`Delete the season box “${x?.title_en}”? It stops showing at once.`)) return;
+      return run(el, 'Deleting…', async () => { must(await sb.from('home_specials').delete().eq('id', id)); toast('Season box deleted.'); if (A.sp?.draft.id === id) A.sp = null; await loadAll(); });
+    }
+    case 'season-add': {
+      const name = $('#se-name').value.trim(), start = $('#se-start').value, end = $('#se-end').value;
+      if (!name || !start || !end || end < start) { toast('Give the season a name and both dates (the end after the start).'); return; }
+      return run(el, 'Saving…', () => saveSeasons([...anSeasons(), { name, start, end, double: $('#se-double').checked }].sort((a, b) => a.start.localeCompare(b.start)), 'added ' + name));
+    }
+    case 'season-del': {
+      const s = anSeasons()[+d.i]; if (!s || !confirm(`Delete the season “${s.name}”?`)) return;
+      A.anPeriod = 'd30';
+      return run(el, 'Saving…', () => saveSeasons(anSeasons().filter((_, i) => i !== +d.i), 'deleted ' + s.name));
+    }
+    case 'seasons-usual': return run(el, 'Saving…', () => saveSeasons(usualSeasons(), 'added the usual seasons'));
+    case 'an-csv': anCsv(); return;
+    case 'csv-users':
+      csv([['Name', 'Username', 'Phone', 'Email', 'Station', 'Gaon', 'Pincode', 'Type', 'Businesses', 'Joined', 'Last login', 'News writer'],
+        ...D.users.map(u => { const p = D.priv[u.id] || {}; return [u.full_name, u.username, p.phone, p.email, stName(u.station_key), u.gaon, p.pincode, u.role, bizCount(u.id), fmtDate(u.created_at), fmtDate(D.act?.[u.id]?.last_login), D.writers.has(u.id) ? 'Yes' : '']; })], 'maharashtra-connect-users');
+      return;
+    case 'csv-pay':
+      csv([['Date', 'Username', 'Method', 'Amount (Rs)', 'For', 'Status', 'Razorpay order', 'Razorpay payment', 'Note'],
+        ...(D.payments || []).map(x => [x.paid_at || x.created_at, userById(x.user_id)?.username || x.username || '', x.method, Math.round(x.amount_paise / 100), coverText(x.covers), x.status, x.razorpay_order_id || '', x.razorpay_payment_id || '', x.note || ''])], 'payments');
+      recordChange('Payments downloaded', ''); return;
+    case 'csv-biz':
+      csv([['Business', 'Type', 'Contact person', 'Phone', 'WhatsApp', 'Email', 'Station', 'Gaon', 'Pincode', 'Status', 'Owner username', 'Owner phone', 'Listed'],
+        ...D.biz.map(b => [b.name, D.cats[b.category] || b.category, b.contact_person, b.phone, b.whatsapp, b.email, stName(b.station_key), b.gaon, b.pincode, b.status, userById(b.owner_id)?.username, phoneOf(b.owner_id), fmtDate(b.created_at)])], 'maharashtra-connect-businesses');
+      return;
+  }
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { A.tab = tab.dataset.tab; A.q = ''; A.focusSearch = false; draw(); window.scrollTo(0, 0); return; }
+  const el = e.target.closest('[data-act]'); if (el) act(el);
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { A.q = e.target.value; A.focusSearch = true; draw(); } });
+document.addEventListener('change', e => { if (e.target.id === 'adfilter') { A.adFilter = e.target.value; draw(); } });
+// Automatic news: mode and listing (site_settings.auto_news / auto_news_business, read by auto_news_put, migration 0037).
+document.addEventListener('change', e => {
+  if (e.target.id !== 'autonews' && e.target.id !== 'autonewsbiz') return;
+  const key = e.target.id === 'autonews' ? 'auto_news' : 'auto_news_business', v = e.target.value;
+  e.target.disabled = true;
+  (async () => {
+    try {
+      if (v) must(await sb.from('site_settings').upsert({ key, value: v, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+      else must(await sb.from('site_settings').delete().eq('key', key));
+      toast(key === 'auto_news' ? (v === 'off' ? 'Automatic news is off.' : v === 'live' ? 'Automatic news shows at once.' : 'Automatic news waits for your OK.') : 'Saved.');
+      recordChange((key === 'auto_news' ? 'Automatic news: ' : 'Automatic news posted as: ') + e.target.options[e.target.selectedIndex].text, '');
+    } catch (err) { toast('Did not work: ' + (err.message || err)); }
+    await loadAll();
+  })();
+});
+// Automatic Katta posts on or off (site_settings.katta_auto, read by tools/katta_auto.py; migration 0047).
+document.addEventListener('change', e => {
+  if (e.target.id !== 'kattaauto') return;
+  const v = e.target.value; e.target.disabled = true;
+  (async () => {
+    try {
+      must(await sb.from('site_settings').upsert({ key: 'katta_auto', value: v, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+      toast(v === 'off' ? 'Automatic Katta posts are off.' : 'Automatic Katta posts are on.');
+      recordChange('Automatic Katta posts: ' + v, '');
+    } catch (err) { toast('Did not work: ' + (err.message || err)); }
+    await loadAll();
+  })();
+});
+// Ad between Bites (site_settings.bite_ad, read by the website).
+document.addEventListener('change', e => {
+  if (e.target.id !== 'bitead') return;
+  const v = e.target.value; e.target.disabled = true;
+  (async () => {
+    try {
+      must(await sb.from('site_settings').upsert({ key: 'bite_ad', value: v, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+      toast(v === 'off' ? 'No ads between Bites.' : 'Ad between Bites saved.');
+      recordChange('Ad between Bites: ' + e.target.options[e.target.selectedIndex].text, '');
+    } catch (err) { toast('Did not work: ' + (err.message || err)); }
+    await loadAll();
+  })();
+});
+// Opening ad on/off for everyone (site_settings.opening_ad, read by the website).
+document.addEventListener('change', e => {
+  if (e.target.id !== 'openad') return;
+  const v = e.target.value;
+  e.target.disabled = true;
+  (async () => {
+    try {
+      must(await sb.from('site_settings').upsert({ key: 'opening_ad', value: v, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+      toast(v === 'off' ? 'Opening ad is off.' : v === 'all' ? 'Opening ad is on, with the house ad.' : 'Opening ad shows only paid seller ads.');
+      recordChange('Opening ad: ' + e.target.options[e.target.selectedIndex].text, '');
+    } catch (err) { console.error(err); toast('Did not work: ' + (err.message || err)); }
+    await loadAll();
+  })();
+});
+
+/* ================= start ================= */
+async function onSession(session) {
+  if (!session) { A.session = null; A.mfa = null; draw(); return; }
+  if ((session.user.email || '').toLowerCase() !== ADMIN_EMAIL) { A.denied = session.user.email; await sb.auth.signOut({ scope: 'local' }); return; }
+  // The authenticator code comes before anything else (see mfaHTML).
+  const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (lvl?.currentLevel !== 'aal2') { A.session = null; await startMfa(); return; }
+  const { data: ok } = await sb.rpc('is_admin');
+  if (ok !== true) { A.denied = session.user.email; await sb.auth.signOut({ scope: 'local' }); return; }
+  A.denied = null;
+  if (A.session?.user?.id === session.user.id) { A.session = session; return; }
+  A.session = session; draw(); loadAll();
+}
+(async () => {
+  draw();
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  if (location.search) history.replaceState(null, '', location.pathname);
+  await onSession(data.session);
+  sb.auth.onAuthStateChange((event, session) => { if (['SIGNED_IN', 'SIGNED_OUT'].includes(event)) setTimeout(() => onSession(session), 0); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "include": [
+    "/biz/*",
+    "/news/*",
+    "/sitemap.xml",
+    "/sitemaps/*",
+    "/api/*",
+    "/events",
+    "/events/*",
+    "/mr/events",
+    "/mr/events/*",
+    "/places/top/*",
+    "/mr/places/top/*"
+  ],
+  "exclude": []
+}
